@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy | VEIL</title>
+<meta name="theme-color" content="#030303">
+<meta name="robots" content="noindex">
+<link rel="icon" href="media/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter+Tight:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pick.css">
+<script src="config.js"></script>
+<script>try { if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.documentElement.classList.add('lite'); } catch (e) {}</script>
+</head>
+<body>
+<!-- PLACEHOLDER PAGE. Every paragraph below is stand-in copy so the link has somewhere to go.
+     It is NOT a real privacy policy: replace it with the reviewed policy before a single email is collected. -->
+<main class="doc">
+  <a href="index.html?veil=0" aria-label="VEIL, back to the site"><img class="doc-logo" src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <h1>Privacy</h1>
+
+  <h2>What we ask for</h2>
+  <p>Your email address, when you ask us to tell you about the drop.</p>
+
+  <h2>What we do with it</h2>
+  <p>We use it to email you when VEIL drops. The full policy will be published here before launch.</p>
+
+  <h2>Unsubscribe anytime</h2>
+  <p>Every email we send has an unsubscribe link. You can also write to <a class="u" href="mailto:veil.clothing.support@gmail.com" data-mail>veil.clothing.support@gmail.com</a> and we will take you off the list.</p>
+
+  <a class="btn" href="index.html?veil=0">Back to VEIL</a>
+</main>
+<script>
+(function () {
+  var C = window.VEIL_CONFIG || {}, m = document.querySelector('[data-mail]');
+  if (m && C.supportEmail) { m.href = 'mailto:' + C.supportEmail; m.textContent = C.supportEmail; }
+})();
+</script>
+</body>
+</html>

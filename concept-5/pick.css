@@ -1,0 +1,435 @@
+/* VEIL, THE PICK, A: CREATIVE. One page, one stylesheet, mobile first.
+     1. the hero     the approved fog hero (simple-counter/veil.css), plus its header: "Pre-order" left, the bag right
+     2. the product  simple-poster/shop.html's first screen (poster.css): black-and-white forest, jeans in colour, turns to colour once
+     3. the stills, the mission line, the footer (poster.css)
+   ONE interface: the approved hero's. White serif type on near-black, thin hairlines, one plain white slab button. No cards, no panels,
+   nothing warm. Nothing is pinned. The only thing the scroll sets off is the product screen's turn to colour, once (turn.js, on a clock).
+   The product, the name, the price, the countdown and the buttons are never faded, fogged or dimmed. */
+:root {
+  --bg: #030303;                           /* the approved hero's near-black */
+  --floor: #111111;                        /* the photos section: the two flat photos are set onto exactly this */
+  --fg: #e3e2e2;
+  --white: #fff;
+  --mid: #a3a19c;
+  --dim: #66645f;
+  --line: rgba(227, 226, 226, .16);
+  --line2: rgba(227, 226, 226, .38);
+  --lamp: #d9b192;                         /* the approved hero's one warm point: the form's error word and the "check your inbox" dot */
+
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --pad: 18px;
+  --hdr: 64px;                             /* the hero's header row */
+  --beat: 830ms;
+  --open: 640ms;
+  --open-ease: cubic-bezier(.82, 0, .18, 1);
+  --calm: cubic-bezier(.25, 0, .2, 1);
+
+  /* the forest's framing (boot.js sets these from config.js scene) */
+  --pos: 50% 50%; --pos-p: 50% 50%;
+  --o: 50% 45%; --o-p: 50% 45%;
+  --z: 1.08; --z-p: 1.04;
+
+  /* THE PRODUCT SCREEN'S MEASURES (simple-poster). Everything under the jeans scales with the height of the screen, so the words,
+     the sizes, the button and the pre-order line always fit on it, and the jeans take every pixel that is left. */
+  --phdr: 60px;
+  --name: clamp(20px, 2.8vh, 26px);
+  --row: clamp(42px, 5.4vh, 50px);
+  --btn: clamp(48px, 6.4vh, 58px);
+  --g: clamp(8px, 1.5vh, 16px);
+  --buy-w: 100%;
+  --jeans-max: 76vw;
+  color-scheme: dark;
+}
+@supports (height: 1svh) {
+  :root { --name: clamp(20px, 2.8svh, 26px); --row: clamp(42px, 5.4svh, 50px); --btn: clamp(48px, 6.4svh, 58px); --g: clamp(8px, 1.5svh, 16px); }
+}
+@media (min-width: 900px) {
+  :root { --pad: 32px; --hdr: 76px; --buy-w: 468px; --jeans-max: 60vw;
+    --phdr: clamp(58px, 7vh, 80px); --name: clamp(22px, 2.9vh, 32px); --row: clamp(44px, 4.9vh, 54px); --btn: clamp(50px, 5.4vh, 60px); --g: clamp(10px, 1.6vh, 18px); }
+}
+:root { --hero-h: max(620px, 100vh); }                                    /* the hero's first screen */
+@supports (height: 100svh) { :root { --hero-h: max(620px, 100svh); } }
+@property --p { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 15px/1.5 var(--sans);
+  min-height: 100vh; min-height: 100svh; overflow-x: clip;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1;
+}
+html.sheet-open body { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 0; text-transform: inherit; letter-spacing: inherit; }
+img, video { display: block; max-width: 100%; }
+ul { list-style: none; }
+h1, h2 { font: inherit; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:focus { outline: none; }
+:focus-visible { outline: 1px solid var(--fg); outline-offset: 3px; }
+::selection { background: var(--fg); color: #000; }
+
+/* type: serif capitals for anything you press, sans only for fine print */
+.caps, .btn, .sz, .ftr-nav a, .sheet-head, .cd i {
+  font-family: var(--serif); font-weight: 600; text-transform: uppercase; letter-spacing: .16em;
+}
+
+/* the soft logo of the approved hero: light in fog, not a sticker (computers only: see THE LIGHT VERSION at the foot) */
+.hero-logo img, .cut-logo, .ftr-logo { opacity: .92; filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+
+/* ---------------------------------------------------------------- the one button (approved): a plain white slab, black serif capitals */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 58px; padding: 0 22px; font-size: 16px; line-height: 1; border-radius: 0; white-space: nowrap;
+  background: var(--fg); color: #000; text-shadow: none; transition: background-color .3s, box-shadow .3s;
+}
+@media (hover: hover) { .btn:hover { background: var(--white); box-shadow: 0 0 28px rgba(255, 255, 255, .14); } }
+
+/* the bag, in both headers */
+.hdr-bag { justify-self: end; font-size: 15px; min-height: 48px; padding: 0; display: flex; align-items: center; gap: .5em; }
+
+/* ================================================================ THE SWORD CUT (the approved intro)
+   The logo holds, a line of light draws along the sword over one beat, a held breath, then the veil opens. */
+.cut { pointer-events: none; }
+.cut-half { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--bg); overflow: hidden; will-change: transform; }
+.cut-top { top: 0; }
+.cut-bot { bottom: 0; }
+.cut-half::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(223, 231, 245, .4), transparent); }
+.cut-top::after { bottom: 0; }
+.cut-bot::after { top: 0; }
+.cut-logo { position: absolute; left: 50%; width: min(60vw, 420px); max-width: none; }
+.cut-top .cut-logo { bottom: 0; transform: translate(-50%, 51.5%); }  /* the sword sits 48.5% down the logo */
+.cut-bot .cut-logo { top: 0; transform: translate(-50%, -48.5%); }
+.cut-blade {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; z-index: 2;
+  background: linear-gradient(90deg, transparent 0, #dfe7f5 25%, #fff 50%, #dfe7f5 75%, transparent);
+  box-shadow: 0 0 16px 1px rgba(223, 231, 245, .55); transform: scaleX(0); transform-origin: 0 50%;
+}
+@keyframes blade-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes blade-fade { to { opacity: 0; } }
+@keyframes open-up { to { transform: translate3d(0, -101%, 0); } }
+@keyframes open-down { to { transform: translate3d(0, 101%, 0); } }
+@keyframes logo-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes veil-hide { to { visibility: hidden; } }
+.veil { position: fixed; inset: 0; z-index: 100; --blade-at: 0ms; --open-at: calc(var(--beat) * 1.4); animation: veil-hide 0s calc(var(--open-at) + var(--open)) forwards; }
+html.intro .veil { --blade-at: var(--beat); --open-at: calc(var(--beat) * 2.5); }   /* first visit: the logo emerges, then the light */
+html.intro .veil .cut-logo { animation: logo-in var(--beat) ease-out both; }
+.veil .cut-blade { animation: blade-draw var(--beat) cubic-bezier(.45, 0, .25, 1) var(--blade-at) both, blade-fade .5s ease var(--open-at) forwards; }
+.veil .cut-top { animation: open-up var(--open) var(--open-ease) var(--open-at) forwards; }
+.veil .cut-bot { animation: open-down var(--open) var(--open-ease) var(--open-at) forwards; }
+html.no-veil .veil { display: none; }
+
+/* ================================================================ 1. THE HERO (approved: simple-counter/index.html). One long calm shot under
+   lifting fog, old film. The whole hero is ONE block of the page: the film, the haze, the grain and the words all sit inside it and
+   scroll away with it. The block is the first screen plus a short tail below the fold, where the haze, the fog pictures and the grain
+   ease into the page's black.
+   THE FILM NEVER SHOWS BELOW THE HERO: it is drawn only inside the first screen (.hero-media is that tall, clipped, and not fixed),
+   the hero's own shade takes that screen's foot to solid black, the tail ends in solid black, and the hero clips everything inside it. */
+/* the tail is shorter than simple-counter's (24vh there, where only the footer followed): here the product screen is right underneath */
+.hero { position: relative; overflow: hidden; overflow: clip; padding-bottom: 10vh; background: var(--bg); isolation: isolate; }
+.hero-screen { position: relative; z-index: 5; height: var(--hero-h); display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
+.hero::after { content: ''; position: absolute; left: 0; right: 0; top: var(--hero-h); bottom: 0; z-index: 8; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(3, 3, 3, 0), rgba(3, 3, 3, .2) 22%, rgba(3, 3, 3, .55) 48%, rgba(3, 3, 3, .86) 72%, #030303 92%); }
+
+/* THE FOG (fog.js). One canvas on the hero's first screen, there while the page opens and then gone: when the fog has lifted the canvas
+   is hidden and its loop stopped for good. The thin haze the approved hero rests under stays as a STILL picture (.haze). */
+.fog-stage, .haze { position: absolute; left: 0; top: 0; width: 100%; height: var(--hero-h); max-width: none; z-index: 2; pointer-events: none; display: block; }
+.haze--rest { opacity: 1; transition: opacity 4.4s var(--calm); }
+.haze--breath { opacity: 0; transition: opacity 4.4s var(--calm); }
+.hero.has-breath.breath .haze--rest { opacity: 0; transition: opacity .9s ease-in-out; }
+.hero.has-breath.breath .haze--breath { opacity: 1; transition: opacity .9s ease-in-out; }
+/* what "lifting" is: --p runs 0 -> 1 once, as the page opens. The canvas reads it; the film sharpens with it. */
+.js .lift { --p: 0; transition: --p 4.4s var(--calm); }
+.js .lift.lifted { --p: 1; }
+.js .hero.lifted.breath { --p: .72; transition: --p .9s ease-in-out; }   /* the film's loop point: it dims and softens for a second */
+
+.hero-media { position: absolute; left: 0; top: 0; width: 100%; height: var(--hero-h); z-index: 1; pointer-events: none; overflow: hidden;
+  filter: blur(calc((1 - var(--p)) * 14px)); }
+/* the film comes up out of the dark: a black layer over it, thinning as the fog lifts */
+.hero-media::after { content: ''; position: absolute; inset: 0; background: #000; pointer-events: none; opacity: calc((1 - var(--p)) * .65); }
+/* old-timey: fully black and white, soft, a little low-res. That look is IN THE FILE (media/calm-bw.mp4), not a filter on every frame. */
+.hero-video { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.06 - var(--p) * .06)); transform-origin: 50% 45%;
+  animation: flicker 4.3s steps(1, end) infinite; }
+@keyframes flicker { 0% { opacity: 1; } 7% { opacity: .955; } 9% { opacity: 1; } 31% { opacity: .97; } 34% { opacity: 1; } 58% { opacity: .95; } 59% { opacity: 1; } 83% { opacity: .975; } 86% { opacity: 1; } }
+.hero-shade { position: absolute; left: 0; right: 0; top: 0; height: var(--hero-h); z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(3, 3, 3, .55) 0%, rgba(3, 3, 3, 0) 26%, rgba(3, 3, 3, 0) 44%, rgba(3, 3, 3, .82) 72%, #030303 100%); }
+/* a soft dark backing behind the countdown and the form, above the haze: the words stay crisp */
+.hero-back { position: absolute; left: 0; right: 0; top: calc(var(--hero-h) * .42); height: calc(var(--hero-h) * .58 + 15vh); z-index: 3; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(3, 3, 3, .66) 26%, rgba(3, 3, 3, .7) 74%, rgba(3, 3, 3, .34) 90%, transparent); }
+/* the soft dark band along the top edge, behind the header words */
+.hero-topshade { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 34px); z-index: 4; pointer-events: none; opacity: .55;
+  background: linear-gradient(to bottom, rgba(3, 3, 3, 1), rgba(3, 3, 3, .66) 42%, rgba(3, 3, 3, .22) 76%, transparent); }
+/* fog pictures at the foot of the hero + vignette, behind the words. STILL: they do not drift. (None on phones.) */
+.atmos { position: absolute; left: 0; right: 0; top: 0; height: var(--hero-h); z-index: 4; pointer-events: none; }
+.fog {
+  position: absolute; left: 0; bottom: -6%; width: 200%; height: 62%;
+  background: url(media/fog.webp) repeat-x 0 100% / 50% 100%; opacity: .14;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 9.6%, #000 25%, transparent); mask-image: linear-gradient(to top, transparent 0, #000 9.6%, #000 25%, transparent);
+}
+.fog--b { bottom: -22%; height: 85%; opacity: .08; background-size: 50% 80%;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 25%, transparent); mask-image: linear-gradient(to top, transparent 0, #000 25%, transparent); }
+.vignette { position: absolute; left: 0; right: 0; top: 0; height: 140%; background: radial-gradient(130% 67.857% at 50% 32.143%, transparent 55%, rgba(0, 0, 0, .7)); }
+/* film grain over the hero (the film is a film) */
+.grain { position: absolute; inset: -64px; z-index: 7; pointer-events: none; background: url(media/grain.png) 0 0 / 160px 160px; opacity: .105; animation: grain .8s steps(4) infinite; }
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-31px, 17px, 0); }
+  50% { transform: translate3d(23px, -40px, 0); } 75% { transform: translate3d(-12px, 36px, 0); } 100% { transform: translate3d(40px, -9px, 0); }
+}
+/* the hero's header: "Pre-order" (glides down to the jeans; "Shop" after the drop) and the bag. It scrolls away with the hero. */
+.hero-hdr { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: var(--hdr); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 var(--pad); text-align: left; color: var(--fg); text-shadow: 0 1px 14px rgba(0, 0, 0, .7); }
+.hero-go { justify-self: start; font-size: 15px; min-height: 48px; display: flex; align-items: center; }
+@media (hover: hover) { .hero-go:hover, .hdr-bag:hover { color: var(--white); } }
+.hero-top { position: relative; padding-top: calc(var(--hdr) - 6px); width: 100%; display: flex; justify-content: center; }
+.hero-logo img { width: min(64vw, 420px); height: auto; }
+.hero-bottom { position: relative; width: 100%; max-width: 476px; padding: 0 var(--pad) calc(74px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
+/* the logo comes up with the fog, as approved. The countdown, the form and every button are there at full strength the moment the
+   veil opens: they never fade (Joe: never fade the countdown or the buttons). They sit above the fog, never in it. */
+.js .hero-logo { opacity: 0; transition: opacity 2.4s var(--calm); }
+.js .hero.shown .hero-logo { opacity: 1; }
+.hero-pre { width: 100%; display: flex; flex-direction: column; align-items: center; }
+/* AFTER THE DROP the countdown and the drop email give way, in the same place, to a plain way to shop. No fade: it is simply there. */
+.hero-post { display: none; width: 100%; max-width: 440px; flex-direction: column; align-items: center; }
+html.dropped .hero-pre { display: none; }
+html.dropped .hero-post { display: flex; }
+.hero-out { font: 300 clamp(40px, 11vw, 84px)/1 var(--serif); letter-spacing: .14em; margin: 4px -.14em 26px 0; text-transform: uppercase; white-space: nowrap; }
+@media (min-width: 900px) {
+  .hero-media { left: 50%; width: calc(100svh * .5625); min-width: 360px; margin-left: calc(max(360px, 100svh * .5625) / -2);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+  .hero-top { padding-top: calc(var(--hdr) - 4px); }
+  .hero-back { left: 50%; right: auto; width: 880px; margin-left: -440px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); }
+  .hero-bottom { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
+/* the part of the hero where the film can be seen (its top 62%). When that has scrolled out of view, fog.js pauses the film and, here,
+   its flicker and the grain: on the product screen and below, the hero costs nothing. */
+.hero-film { position: absolute; left: 0; top: 0; width: 1px; height: calc(var(--hero-h) * .62); pointer-events: none; visibility: hidden; }
+html.hero-off .hero *, html.hero-off .hero *::after { animation-play-state: paused !important; }
+
+/* ---------------------------------------------------------------- the drop email (approved): big and obvious */
+.wl { width: 100%; max-width: 440px; text-align: left; position: relative; }
+.wl-row { border-bottom: 1px solid var(--line2); transition: border-color .3s; }
+.wl-row:focus-within { border-color: var(--fg); }
+.wl input[type="email"] {
+  width: 100%; height: 58px; padding: 0 2px; background: transparent; border: 0; border-radius: 0; outline: none;
+  color: var(--fg); font: 400 18px/1 var(--sans); letter-spacing: .01em;   /* >=16px: no iOS zoom */
+}
+.wl input[type="email"]::placeholder { color: var(--mid); font-family: var(--serif); font-weight: 600; font-size: 16px; letter-spacing: .16em; text-transform: uppercase; }
+.wl input[type="email"]:-webkit-autofill { -webkit-text-fill-color: var(--fg); -webkit-box-shadow: 0 0 0 100px #050505 inset; caret-color: var(--fg); }
+.wl-btn { margin-top: 12px; }
+.wl-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; font-size: 14px; line-height: 1.4; color: var(--mid); }
+.wl-consent label { cursor: pointer; }
+.wl-consent input {
+  -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin-top: -1px;
+  border: 1px solid var(--line2); border-radius: 0; background: transparent; display: grid; place-content: center; cursor: pointer;
+}
+.wl-consent input:checked { background: var(--fg); border-color: var(--fg); }
+.wl-consent input:checked::after { content: ''; width: 11px; height: 6px; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: translate(0, -1px) rotate(-45deg); }
+.wl-consent.nudge { animation: nudge .5s; }
+.wl-consent.nudge input { border-color: var(--lamp); }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+/* "Unsubscribe anytime" is the link to the privacy page */
+.wl-unsub { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wl-unsub:hover { color: var(--white); }
+.wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.wl-msg { margin-top: 6px; padding-left: 34px; font-size: 13px; color: var(--mid); }
+.wl-msg:empty { display: none; }
+.wl-msg.err { color: var(--lamp); }
+.wl-done { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 64px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2);
+  font: 600 16px/1.2 var(--serif); letter-spacing: .16em; text-transform: uppercase; }
+.wl-done-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px var(--lamp); }
+
+/* ---------------------------------------------------------------- the countdown (approved) */
+.cd { display: flex; justify-content: center; gap: clamp(16px, 5vw, 40px); margin: 4px 0 22px; }
+.cd-u { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cd b { font: 300 clamp(52px, 15vw, 96px)/.88 var(--serif); font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.cd i { font-style: normal; font-size: 12px; color: var(--mid); }
+.cd-date { font: 300 clamp(34px, 10.5vw, 84px)/1.02 var(--serif); letter-spacing: .14em; margin-right: -.14em; text-transform: uppercase; display: inline-block; text-align: center; }
+
+/* ================================================================ 2. THE PRODUCT SCREEN (simple-poster/shop.html's first screen).
+   Layers, bottom to top: the forest (the colour photo under the black-and-white still)  <  [turn.js: the canvas that turns it to colour,
+   made only when this screen comes near, gone when the turn is over]  <  the film's vignette and grain (while black-and-white)
+   <  the photo's own dark top and foot  <  the jeans  <  the words.  It is an ordinary section: it scrolls with the page. */
+.poster { position: relative; z-index: 1; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; background: var(--bg); }
+.world { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.world picture { position: absolute; inset: 0; }
+.world-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos); transform-origin: var(--o); transform: scale(var(--z)); }
+@media (max-aspect-ratio: 1/1) { .world-img { object-position: var(--pos-p); transform-origin: var(--o-p); transform: scale(var(--z-p)); } }
+/* black-and-white until the turn: the still lies over the colour photo. The canvas then draws the same film itself and the still goes;
+   when the turn is over only the colour photograph is left. */
+.poster.live .world-bw, .poster.live .film-vig, .poster.live .film-grain { visibility: hidden; }
+.poster.turned .world-bw, .poster.turned .film-vig, .poster.turned .film-grain { display: none; }
+.turn-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; display: block; pointer-events: none; }
+/* no WebGL: the still simply fades to the colour photo, in the same time (only the forest fades: the jeans and the words are above it) */
+html.no-gl .world-bw, html.no-gl .film-vig, html.no-gl .film-grain { transition: opacity 2.7s var(--calm); }
+html.no-gl .poster.fading .world-bw, html.no-gl .poster.fading .film-vig, html.no-gl .poster.fading .film-grain { opacity: 0; }
+/* the old film's vignette and grain over the black-and-white still, as stills (the canvas draws its own once it runs) */
+.film-vig { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(ellipse 77.8% 86.4% at 50% 50%, rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, .053) 50%, rgba(0, 0, 0, .17) 66.7%, rgba(0, 0, 0, .287) 83.3%, rgba(0, 0, 0, .34) 100%); }
+.film-grain { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url(media/grain.png) 0 0 / 128px 128px; opacity: .11; }
+
+/* THE PHOTO'S OWN DARK FOOT: the words sit on it. No panel, no card. It lies under the jeans, so it never dims them. */
+.poster-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; z-index: 3; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(3, 3, 3, 0) 0%, rgba(3, 3, 3, .16) 18%, rgba(3, 3, 3, .5) 38%, rgba(3, 3, 3, .82) 58%, rgba(3, 3, 3, .95) 78%, #030303 100%); }
+/* its dark top: behind the header words, and it starts from the page's own black, so the hero's black above runs into the forest with no edge */
+.poster-top { position: absolute; left: 0; right: 0; top: 0; height: 34%; z-index: 3; pointer-events: none;
+  background: linear-gradient(to bottom, #030303 0, rgba(3, 3, 3, .9) 10%, rgba(3, 3, 3, .72) 22%, rgba(3, 3, 3, .48) 38%, rgba(3, 3, 3, .22) 60%, rgba(3, 3, 3, .07) 80%, rgba(3, 3, 3, 0)); }
+
+/* the small logo and the bag */
+.hdr { position: relative; z-index: 8; flex: none; width: 100%; height: var(--phdr); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 var(--pad);
+  text-shadow: 0 0 3px rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .7), 0 1px 28px rgba(0, 0, 0, .6); }
+.hdr-logo { display: block; }
+.hdr-logo img { height: calc(var(--phdr) * .6); width: auto; opacity: .94; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .45)) drop-shadow(0 0 14px rgba(0, 0, 0, .6)); }
+.hdr .hdr-bag { grid-column: 3; }
+
+/* THE JEANS: always in full colour, always sharp, as large as the screen allows. They sit above everything that changes,
+   so at no moment are they faded or dimmed. No frame, no card. */
+.jeans-box { position: relative; z-index: 6; flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding: 0 0 calc(var(--g) * 1.3); pointer-events: none; }
+.jeans { position: relative; flex: none; height: min(100%, calc(var(--jeans-max) * 1.7271)); aspect-ratio: 1158 / 2000; }
+.jeans picture, .jeans-img { display: block; width: 100%; height: 100%; }
+.jeans-img { position: relative; object-fit: contain; max-width: none; -webkit-user-drag: none; user-select: none;
+  /* ambient shade hugging the cut-out, so its edge is not knife-cut (computers only) */
+  filter: drop-shadow(0 0 7px rgba(0, 0, 0, .5)) drop-shadow(0 8px 30px rgba(0, 0, 0, .42)); }
+/* the scene falls back behind them: a soft shade that dies away well before the edges of the screen. The jeans themselves are untouched.
+   --fall is how much of it is there: a trace on the black-and-white picture (boot.js), all of it once the colour has come (turn.js). */
+.jeans-back { position: absolute; left: 50%; top: 50%; width: min(250%, 96vw); height: 118%; transform: translate(-50%, -50%); pointer-events: none; opacity: var(--fall, 1);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, var(--shade, .3)) 0, rgba(0, 0, 0, calc(var(--shade, .3) * .84)) 30%, rgba(0, 0, 0, calc(var(--shade, .3) * .46)) 56%, rgba(0, 0, 0, calc(var(--shade, .3) * .13)) 80%, rgba(0, 0, 0, 0) 100%);
+  /* computers only: the scene is also a touch out of focus right behind them */
+  -webkit-backdrop-filter: blur(var(--defocus, 3px)); backdrop-filter: blur(var(--defocus, 3px));
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, #000 30%, rgba(0, 0, 0, .58) 58%, rgba(0, 0, 0, .16) 82%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0, #000 30%, rgba(0, 0, 0, .58) 58%, rgba(0, 0, 0, .16) 82%, transparent 100%); }
+
+/* ---------------------------------------------------------------- the store, under the jeans. Every row is the same width, so it reads as one block. */
+.buy { position: relative; z-index: 7; flex: none; width: 100%; max-width: calc(var(--buy-w) + var(--pad) * 2); padding: 0 var(--pad) calc(var(--g) + 4px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; text-shadow: 0 0 3px rgba(0, 0, 0, .6), 0 1px 16px rgba(0, 0, 0, .85); }
+.buy-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.p-name, .p-price { font: 500 var(--name)/1.05 var(--serif); letter-spacing: .03em; text-transform: uppercase; color: var(--fg); font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+.p-name { min-width: 0; text-wrap: balance; }
+.p-price { flex: none; }
+/* one row of sizes: a single hairline strip, the chosen one a white slab like the button */
+.sz-row { margin-top: var(--g); display: flex; box-shadow: inset 0 0 0 1px var(--line2); }
+.sz { flex: 1 1 0; min-width: 0; height: var(--row); font-size: clamp(13px, 3.75vw, 17px); line-height: 1; letter-spacing: .02em; white-space: nowrap; color: var(--fg);
+  box-shadow: inset -1px 0 0 var(--line2); transition: background-color .18s, color .18s; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+.sz:last-child { box-shadow: none; }
+.sz .x { margin: 0 .16em; font: 400 .7em/1 var(--sans); letter-spacing: 0; position: relative; top: -.1em; }
+@media (hover: hover) { .sz:hover { background: rgba(227, 226, 226, .12); } }
+.sz[aria-pressed="true"], .sz[aria-pressed="true"]:hover { background: var(--fg); color: #000; text-shadow: none; }
+/* pressed the button with no size chosen: the row lights up and gives one short shake. No alert box. */
+.sz-row.need { box-shadow: inset 0 0 0 1px var(--fg); }
+.sz-row.need .sz { box-shadow: inset -1px 0 0 var(--fg); }
+.sz-row.need .sz:last-child { box-shadow: none; }
+.sz-row.nudge { animation: nudge .5s; }
+.buy .btn { margin-top: var(--g); min-height: var(--btn); }
+/* the one line about the pre-order (placeholder wording, config.js). After the drop it goes; its room stays, so nothing on the screen moves. */
+.pre-line { margin-top: calc(var(--g) * .75); min-height: 1.3em; font: 400 13px/1.3 var(--sans); letter-spacing: .01em; color: var(--fg); text-align: center; }
+html.dropped .pre-line { visibility: hidden; }
+@media (min-width: 900px) {
+  .buy { padding-bottom: calc(var(--g) * 1.3 + 2px); }
+  .sz { font-size: clamp(15px, 1.9vh, 18px); }
+  .hdr-logo img { height: calc(var(--phdr) * .58); }
+  .pre-line { font-size: 14px; }
+}
+
+/* ================================================================ 3. THE PHOTOS: one plain dark section, three still pictures.
+   Nothing here moves, fades or tints a photo. The two flat photos carry this section's own colour around the jeans, so they have no box. */
+.looks { position: relative; z-index: 1; padding: 9vh 0 13vh;
+  background: linear-gradient(to bottom, var(--bg) 0, var(--floor) 8vh, var(--floor) calc(100% - 11vh), var(--bg) 100%); }
+/* a phone: the front and the back side by side, the worn photo full width under them. Nothing to swipe, nothing hidden. */
+.looks-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 var(--pad); }
+.look { aspect-ratio: 4 / 5; overflow: hidden; }
+.look--worn { grid-column: 1 / -1; }
+.look picture, .look img { display: block; width: 100%; height: 100%; }
+.look img { object-fit: cover; max-width: none; -webkit-user-drag: none; user-select: none; }
+@media (max-width: 899px) { .look:not(.look--worn) img { transform: scale(1.14); } }   /* the flat photos have a wide dark margin of their own: on a phone, a little less of it */
+@media (min-width: 900px) {
+  .looks { padding: 12vh 0 15vh; }
+  .looks-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 26px); max-width: 1560px; margin: 0 auto; }
+  .look--worn { grid-column: auto; }
+}
+
+/* the mission line: one still line of italic serif. Joe wrote it. Nothing moves. */
+.creed { position: relative; z-index: 1; background: var(--bg); padding: 15vh var(--pad) 17vh; display: flex; justify-content: center; }
+.line { max-width: 12em; text-align: center; font: 300 italic clamp(32px, 9vw, 60px)/1.1 var(--serif); text-wrap: balance; color: var(--fg); }
+@media (min-width: 900px) { .creed { padding: 19vh var(--pad) 21vh; } .line { font-size: clamp(44px, 5.6vh, 64px); } }
+
+/* footer: logo, Instagram, TikTok, email, Privacy */
+.ftr { position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--line); padding: 48px var(--pad) calc(32px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+.ftr-logo { width: 132px; height: auto; }
+.ftr-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ftr-nav a { padding: 9px 0; font-size: 14px; }
+.ftr-nav .ftr-mail { font: 400 15px/1.2 var(--sans); text-transform: none; letter-spacing: .01em; color: var(--fg); }
+@media (hover: hover) { .ftr-nav a:hover { color: var(--white); } }
+.ftr-c { color: var(--dim); font-size: 12px; }
+@media (min-width: 900px) { .ftr-nav { flex-direction: row; gap: 34px; } .ftr { padding-top: 60px; } }
+
+/* ================================================================ THE BAG: a dark drawer from the right, same type.
+   The layer behind it only catches a press outside the drawer (which closes it). It is clear: the page is never dimmed. */
+.scrim { position: fixed; inset: 0; z-index: 60; background: transparent; }
+.sheet {
+  position: fixed; z-index: 61; top: 0; right: 0; bottom: 0; width: min(440px, 88vw);
+  display: flex; flex-direction: column; background: #0b0b0b; color: var(--fg); border-left: 1px solid var(--line2);
+  transform: translate3d(101%, 0, 0); transition: transform .45s var(--open-ease); outline: none;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.sheet.is-open { transform: none; }
+.sheet-head { flex: none; display: flex; justify-content: space-between; align-items: center; min-height: var(--hdr); padding: 0 var(--pad); border-bottom: 1px solid var(--line); font-size: 15px; }
+.sheet-head button { min-height: 44px; padding: 0 0 0 16px; color: var(--mid); }
+@media (hover: hover) { .sheet-head button:hover { color: var(--fg); } }
+.sheet-body { flex: 1 1 auto; overflow: auto; padding: 4px var(--pad) 0; overscroll-behavior: contain; }
+.bag-empty { padding: 44px 0; text-align: center; font: 600 15px/1.9 var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--mid); }
+.bag-item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.bag-item img { width: 64px; height: 80px; object-fit: cover; }
+.bag-name { font: 500 17px/1.15 var(--serif); letter-spacing: .03em; text-transform: uppercase; }
+.bag-meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; line-height: 1.2; color: var(--mid); }
+.bag-tag { display: inline-block; padding: 4px 7px 3px; box-shadow: inset 0 0 0 1px var(--line2); font: 600 10px/1 var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--fg); }
+.bag-qty { margin-top: 12px; display: inline-flex; align-items: center; box-shadow: inset 0 0 0 1px var(--line2); }
+.bag-qty button { width: 36px; height: 34px; display: grid; place-content: center; font: 400 18px/1 var(--sans); color: var(--fg); }
+.bag-qty button:disabled { color: var(--dim); cursor: default; }
+@media (hover: hover) { .bag-qty button:not(:disabled):hover { background: rgba(227, 226, 226, .1); } }
+.bag-qty output { min-width: 26px; text-align: center; font: 500 15px/1 var(--sans); }
+.bag-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.bag-price { font: 500 18px/1.1 var(--serif); font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+.bag-rm { font: 400 13px/1 var(--sans); color: var(--mid); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; padding: 6px 0; }
+@media (hover: hover) { .bag-rm:hover { color: var(--fg); } }
+.sheet-foot { flex: none; padding: 0 var(--pad) 22px; border-top: 1px solid var(--line); }
+.bag-total { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 16px; font: 600 15px/1 var(--serif); letter-spacing: .16em; text-transform: uppercase; }
+.bag-total b { font: 500 24px/1 var(--serif); letter-spacing: .02em; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+.bag-note { margin-top: 12px; min-height: 1.3em; text-align: center; font: 400 13px/1.3 var(--sans); color: var(--fg); }
+
+/* ---------------------------------------------------------------- privacy page */
+.doc { position: relative; z-index: 5; max-width: 620px; margin: 0 auto; padding: 64px var(--pad) 72px; }
+.doc-logo { width: min(46vw, 220px); height: auto; margin: 0 auto 44px; opacity: .92; filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+.doc h1 { font: 300 clamp(44px, 11vw, 68px)/1 var(--serif); letter-spacing: .1em; text-transform: uppercase; text-align: center; margin-bottom: 40px; }
+.doc h2 { font: 600 15px/1.3 var(--serif); letter-spacing: .16em; text-transform: uppercase; margin: 34px 0 10px; }
+.doc p { color: var(--mid); font-size: 16px; line-height: 1.6; }
+.doc p + p { margin-top: 10px; }
+.doc a.u { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.doc .btn { max-width: 300px; margin: 48px auto 0; }
+
+/* ================================================================ THE LIGHT VERSION (html.lite = phones and tablets; set by boot.js)
+   Joe, 30 Nov, on his phone: "pretty performance heavy... We need this to be much more light weight", and "the veil logo on mobile is
+   extremely blurry". Same page and same look, minus what a phone pays most for:
+   - no CSS filter on the logo, the jeans or any photo, and no blur-behind (backdrop-filter) anywhere: an iPhone draws a filtered
+     picture at low resolution and stretches it. None on the film either.
+   - no fog picture layers in the hero. fog.js and turn.js also draw on far fewer pixels with a cheaper recipe. Try it with ?lite=1. */
+html.lite .hero-logo img, html.lite .cut-logo, html.lite .ftr-logo, html.lite .hdr-logo img, html.lite .doc-logo { filter: none; }
+@keyframes logo-in-lite { from { opacity: 0; } }
+html.lite .veil .cut-logo { animation-name: logo-in-lite; }
+html.lite .hero-media { filter: none; }
+html.lite .atmos .fog { display: none; }
+html.lite .jeans-img { filter: none; }
+html.lite .jeans-back { -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
+
+/* ---------------------------------------------------------------- motion off: no intro, no fog, no turn. Everything simply there, the forest in colour. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+  .veil, .grain, .fog-stage, .haze, .turn-stage { display: none !important; }
+  .lift { --p: 1 !important; }
+  .hero-logo { opacity: 1 !important; }
+}
