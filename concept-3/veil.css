@@ -207,10 +207,13 @@ html.no-veil .veil { display: none; }
 .js .hero.lifted.breath { --p: .72; transition: --p .9s ease-in-out; }   /* a light haze masks the loop point */
 /* the film stays put while the words scroll away: the camera does not pan, it walks forward into the fog */
 .hero-media { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; z-index: 1; pointer-events: none; overflow: hidden;
-  filter: blur(calc((1 - var(--p)) * 14px + var(--close, 0) * 6px)) brightness(calc(.35 + var(--p) * .65)); }
-/* old-timey: fully black and white, soft, a little low-res */
+  filter: blur(calc((1 - var(--p)) * 14px + var(--close, 0) * 6px)); }
+/* the film comes up out of the dark: a black layer over it, thinning as the fog lifts. Exactly what brightness(.35 + p * .65) did, without a filter on a playing video. */
+.hero-media::after { content: ''; position: absolute; inset: 0; background: #000; pointer-events: none; opacity: calc((1 - var(--p)) * .65); }
+/* old-timey: fully black and white, soft, a little low-res. That look is IN THE FILE now (media/calm-bw.mp4, made by _tools/build_media.py shared):
+   it used to be a CSS filter (grayscale, contrast, brightness, blur) that the phone had to redo on every frame of the video. */
 .hero-video { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.06 - var(--p) * .06 + var(--close, 0) * .14)); transform-origin: 50% 45%;
-  filter: grayscale(1) contrast(1.1) brightness(.9) blur(.6px); animation: flicker 4.3s steps(1, end) infinite; }
+  animation: flicker 4.3s steps(1, end) infinite; }
 @keyframes flicker { 0% { opacity: 1; } 7% { opacity: .955; } 9% { opacity: 1; } 31% { opacity: .97; } 34% { opacity: 1; } 58% { opacity: .95; } 59% { opacity: 1; } 83% { opacity: .975; } 86% { opacity: 1; } }
 .hero-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(1 - var(--shut, 0)); background: linear-gradient(to bottom, rgba(3, 3, 3, .55) 0%, rgba(3, 3, 3, 0) 26%, rgba(3, 3, 3, 0) 44%, rgba(3, 3, 3, .82) 72%, #030303 100%); }
 /* the hero's dark foot feathers out below it: no hard edge when it scrolls */
@@ -334,6 +337,21 @@ html.fog-below.in-scene:not(.reduced) .hero::after { opacity: 0; }
 .doc p + p { margin-top: 10px; }
 .doc a.u { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .doc .btn { max-width: 300px; margin: 48px auto 0; }
+
+/* ================================================================ THE LIGHT VERSION (html.lite = phones and tablets; set by boot.js)
+   Joe, 30 Nov, on his phone: "pretty performance heavy... We need this to be much more light weight", and "the veil logo on mobile is
+   extremely blurry in the top middle". Same page and same look, minus what a phone pays most for:
+   - no CSS filter on the logo or on the jeans. An iPhone draws a filtered picture at low resolution and stretches it: that was the blurry logo.
+   - no blur-behind (backdrop-filter) behind the jeans, no blur on the film, no fog picture layers (the drawn fog is still there).
+   stage.js also draws the fog at about a third of the pixels on these screens. Try it on a computer with ?lite=1. */
+html.lite .hdr-logo img, html.lite .hero-logo img, html.lite .cut-logo, html.lite .ftr-logo, html.lite .doc-logo,
+html.lite.scrolled .hdr-logo img, html.lite.scrolled.hdr-solid .hdr-logo img { filter: none; }
+@keyframes logo-in-lite { from { opacity: 0; } }
+html.lite .veil .cut-logo { animation-name: logo-in-lite; }
+html.lite .jeans-img { filter: none; }
+html.lite .jeans-back { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .hero-media { filter: none; }
+html.lite .atmos .fog { display: none; }
 
 /* ---------------------------------------------------------------- motion off: no intro, no fog show; the film, then the scene, plainly */
 @media (prefers-reduced-motion: reduce) {

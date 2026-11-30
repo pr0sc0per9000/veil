@@ -29,6 +29,11 @@
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BELOW = V.fog === 'below';   // THE FOG DIRECTION SWITCH (config.js)
   var VID = V.video || null;       // THE VIDEO SWITCH (config.js): the scene is one of their own videos instead of a photo
+  /* THE LIGHT VERSION (phones and tablets). boot.js puts class "lite" on <html> for touch screens (?lite=1 forces it, ?lite=0 turns it off).
+     Joe, 30 Nov, on his phone: "pretty performance heavy... We need this to be much more light weight."
+     On those screens the fog is drawn at about a third of the pixels and with a cheaper recipe (fewer layers of noise), and veil.css drops
+     the effects a phone pays most for. Same page, same timeline, same look: a phone screen cannot show the difference, only feel the cost. */
+  var LITE = h.classList.contains('lite');
   var hero = d.querySelector('[data-hero]');
   if (!hero) return;
   var video = hero.querySelector('video'), media = hero.querySelector('.hero-media');
@@ -117,13 +122,15 @@
     ' m*=1.79284291400159-0.85373472095314*(a0*a0+h*h);',
     ' vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw; return 130.0*dot(m,g);}',
     'const mat2 ROT=mat2(1.6,1.2,-1.2,1.6);',
-    'float fbm(vec2 p){float f=0.0,a=0.5;for(int i=0;i<4;i++){f+=a*snoise(p);p=ROT*p;a*=0.5;}return f*0.5+0.5;}',
+    '#ifdef LITE', '#define OCT 3', '#else', '#define OCT 4', '#endif',
+    'float fbm(vec2 p){float f=0.0,a=0.5;for(int i=0;i<OCT;i++){f+=a*snoise(p);p=ROT*p;a*=0.5;}return f*0.5+0.5;}',
     'float fbm2(vec2 p){float f=0.5*snoise(p);p=ROT*p;f+=0.25*snoise(p);return f*0.6667+0.5;}',
     'float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
     'float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}'
   ].join('\n');
   var VS = 'attribute vec2 a;varying vec2 vUv;void main(){vUv=a*0.5+0.5;gl_Position=vec4(a,0.0,1.0);}';
   var FS = [
+    LITE ? '#define LITE' : '',
     '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
     NOISE,
     'varying vec2 vUv;',
@@ -155,10 +162,18 @@
     ' vec2 p=(o+(um-o)/(1.0+uWalk*0.5))*K;',
     ' vec2 warp=vec2(fbm2(p*0.9+vec2(t*0.021,0.0)),fbm2(p*0.9+vec2(5.2,-t*0.017)));',
     ' float F1=fbm(p*1.35+warp*1.3+vec2(t*0.013,t*0.004));',
+    '#ifdef LITE',
+    ' float f2=fbm2(p*3.2-warp*0.7+vec2(-t*0.026,t*0.011));',
+    '#else',
     ' float f2=fbm(p*3.2-warp*0.7+vec2(-t*0.026,t*0.011));',
+    '#endif',
     ' float FOG=clamp(F1*0.78+f2*0.34-0.06,0.0,1.0);',
     // DEPTH. Far banks: big, dim, and they barely move.
+    '#ifdef LITE',
+    ' float FAR=0.5;',
+    '#else',
     ' float FAR=fbm2((o+(um-o)/(1.0+uWalk*0.14))*K*0.8+vec2(11.3+t*0.005,4.1));',
+    '#endif',
     // Near wisps: two generations. Each is born small and far, grows as it comes to the lens, and thins out as it passes.
     ' float c0=uWalk*0.85, c1=c0+0.5; float ph0=fract(c0), ph1=fract(c1), g0=floor(c0), g1=floor(c1);',
     ' vec2 wq=(warp-0.5)*0.2;',
@@ -409,7 +424,7 @@
     }
     if (gl) {
       var dpr = Math.min(window.devicePixelRatio || 1, 1.5);            // DPR capped at 1.5, and about one megapixel: fog and film are soft
-      var k = Math.min(1, Math.sqrt((port ? 0.9e6 : 1.05e6) / (W * Hc * dpr * dpr)));
+      var k = Math.min(1, Math.sqrt((LITE ? 0.3e6 : port ? 0.9e6 : 1.05e6) / (W * Hc * dpr * dpr)));   // the light version: about a third of that
       var cw = Math.max(2, Math.round(W * dpr * k)), ch = Math.max(2, Math.round(Hc * dpr * k));
       if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; gl.viewport(0, 0, cw, ch); }
     }
@@ -417,6 +432,7 @@
 
   /* ------------------------------------------------------------------ one frame: scroll position in, everything out */
   var sm = -1, raf = 0, last = 0, T0 = performance.now(), state = {}, flick = 0, flickAt = 0;
+  var lastDraw = 0, IDLE_MS = 33;   // while nothing is scrolling the fog only drifts, slowly: 30 pictures a second is plenty (half the work)
   function set(k, v) { if (state[k] !== v) { state[k] = v; return true; } return false; }
   function front(i, s, a, b) { return geo.f0[i] + (geo.f1[i] - geo.f0[i]) * creep(clamp((s - a) / (b - a))); }
   function apply(s, now) {
@@ -523,7 +539,7 @@
     gl.uniform2f(U.uTexel, texel[0], texel[1]);
     gl.uniform4f(U.uMap, geo.map[0], geo.map[1], geo.map[2], geo.map[3]);
     gl.uniform1f(U.uZoom, z); gl.uniform1f(U.uHasTex, hasTex);
-    gl.uniform1f(U.uGrain, 1); gl.uniform1f(U.uGrainK, 0.62 * canvas.width / (W * Math.min(window.devicePixelRatio || 1, 1.5)));
+    gl.uniform1f(U.uGrain, 1); gl.uniform1f(U.uGrainK, Math.max(LITE ? 0.9 : 0, 0.62 * canvas.width / (W * Math.min(window.devicePixelRatio || 1, 1.5))));   // on the small canvas the grain stays as fine as it can be
     gl.uniform1f(U.uFlick, flick);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -533,8 +549,9 @@
     var dt = Math.min(0.1, (now - last) / 1000); last = now;
     var target = (window.pageYOffset || 0) / heroH;
     // a touch of ease so wheel steps read as one slow, controlled move
+    var moving = sm !== target;
     if (sm < 0 || reduced) sm = target; else { sm += (target - sm) * (1 - Math.exp(-dt * 11)); if (Math.abs(target - sm) < 0.0004) sm = target; }
-    apply(sm, now);
+    if (moving || now - lastDraw >= IDLE_MS - 3) { lastDraw = now; apply(sm, now); }
     // keep drawing while the fog is on screen (it drifts on its own); afterwards only when the scroll moves
     if ((gl && sm < TL.done && !d.hidden) || sm !== target) raf = requestAnimationFrame(frame);
   }

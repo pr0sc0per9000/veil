@@ -13,6 +13,8 @@
   } catch (e) {}
   if (!(beat >= 200 && beat <= 2000)) beat = 830;
   h.classList.add('js', 'phase-' + phase);
+  // THE LIGHT VERSION: touch screens (phones, tablets) get class "lite" (see veil.css and stage.js). ?lite=1 forces it on, ?lite=0 off.
+  try { var lq = new URLSearchParams(location.search).get('lite'); if (lq === '1' || (lq !== '0' && matchMedia('(hover: none) and (pointer: coarse)').matches)) h.classList.add('lite'); } catch (e) {}
   h.style.setProperty('--beat', beat + 'ms');
   window.VEIL_BEAT = beat;
   window.VEIL_PHASE = phase;

@@ -27,8 +27,12 @@
       ? '<video class="world-img world-vid" poster="media/vid-' + esc(V.video) + '.jpg" muted loop playsinline preload="auto" tabindex="-1"></video>'
       :
     '<picture>' +
-      '<source media="(max-aspect-ratio: 1/1)" srcset="' + ph + '-p-1100.webp 1100w, ' + ph + '-p.webp 1650w" sizes="125vw">' +
-      '<img class="world-img" srcset="' + ph + '-1920.webp 1920w, ' + ph + '-2560.webp 2560w, ' + ph + '.webp 3840w" sizes="130vw" src="' + ph + '-2560.webp" alt="" decoding="async">' +
+      /* the picture ladder (after Spartan's): AVIF where the browser has it, WebP otherwise; widths cut to what the layout can ask for.
+         A phone asks for 80% of its width in real pixels, so a 3x phone gets the 1100 file, not the 1650 one (a third of the memory). */
+      '<source media="(max-aspect-ratio: 1/1)" type="image/avif" srcset="' + ph + '-p-720.avif 720w, ' + ph + '-p-1100.avif 1100w, ' + ph + '-p.avif 1650w" sizes="80vw">' +
+      '<source media="(max-aspect-ratio: 1/1)" srcset="' + ph + '-p-720.webp 720w, ' + ph + '-p-1100.webp 1100w, ' + ph + '-p.webp 1650w" sizes="80vw">' +
+      '<source type="image/avif" srcset="' + ph + '-1280.avif 1280w, ' + ph + '-1920.avif 1920w, ' + ph + '-2560.avif 2560w, ' + ph + '.avif 3840w" sizes="130vw">' +
+      '<img class="world-img" srcset="' + ph + '-1280.webp 1280w, ' + ph + '-1920.webp 1920w, ' + ph + '-2560.webp 2560w, ' + ph + '.webp 3840w" sizes="130vw" src="' + ph + '-1920.webp" alt="" decoding="async">' +
     '</picture>') +
   '</div>' +
   '<canvas class="stage" aria-hidden="true"></canvas>' +
@@ -39,7 +43,7 @@
   '<main id="top">' +
     /* ---- 1. THE DROP (the approved hero, unchanged): fog lifts off one long calm shot; logo, countdown, email form ---- */
     '<section class="hero" aria-label="VEIL" data-hero>' +
-      '<div class="hero-media"><video class="hero-video" src="media/calm.mp4" poster="media/calm-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>' +
+      '<div class="hero-media"><video class="hero-video" src="media/calm-bw.mp4" poster="media/calm-poster.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video></div>' +
       '<div class="hero-shade"></div>' +
       '<div class="hero-back"></div>' +
       '<div class="hero-top"><h1 class="hero-logo"><img src="media/logo.png" alt="VEIL" width="845" height="483" fetchpriority="high"></h1></div>' +
@@ -60,7 +64,10 @@
     '<section class="arrive" id="jeans" aria-label="' + esc(NAME) + '">' +
       '<a class="jeans" href="' + shop + '" data-jeans aria-label="View ' + esc(NAME) + '">' +
         '<i class="jeans-back" aria-hidden="true"></i>' +
-        '<img class="jeans-img" src="media/jeans.webp" srcset="media/jeans-sm.webp 754w, media/jeans.webp 1158w" sizes="(max-aspect-ratio: 1/1) 76vw, 44vh" width="1158" height="2000" alt="' + esc(NAME) + ', front" decoding="sync" draggable="false">' +
+        '<picture>' +
+          '<source type="image/avif" srcset="media/jeans-600.avif 600w, media/jeans-900.avif 900w, media/jeans.avif 1158w" sizes="(max-aspect-ratio: 1/1) 76vw, 44vh">' +
+          '<img class="jeans-img" src="media/jeans-900.webp" srcset="media/jeans-600.webp 600w, media/jeans-900.webp 900w, media/jeans.webp 1158w" sizes="(max-aspect-ratio: 1/1) 76vw, 44vh" width="1158" height="2000" alt="' + esc(NAME) + ', front" decoding="sync" draggable="false">' +
+        '</picture>' +
       '</a>' +
     '</section>' +
     '</div></div>' +
