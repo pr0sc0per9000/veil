@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-page="privacy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy | VEIL</title>
+<meta name="theme-color" content="#030303">
+<meta name="robots" content="noindex">
+<link rel="icon" href="media/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter+Tight:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="veil.css">
+<script src="config.js"></script>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"><i class="fog fog--b"></i><i class="fog"></i><i class="vignette"></i></div>
+<i class="grain" aria-hidden="true"></i>
+
+<!-- PLACEHOLDER PAGE. Every paragraph below is stand-in copy so the link has somewhere to go.
+     It is NOT a real privacy policy: replace it with the reviewed policy before a single email is collected.
+     placeholder: confirm with Myles -->
+<main class="doc">
+  <a href="index.html" data-back aria-label="VEIL, back to the site"><img class="doc-logo" src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <h1>Privacy</h1>
+
+  <h2>What we ask for</h2>
+  <!-- placeholder: confirm with Myles -->
+  <p>Your email address, when you ask us to tell you about the drop.</p>
+
+  <h2>What we do with it</h2>
+  <!-- placeholder: confirm with Myles -->
+  <p>We use it to email you when VEIL drops. The full policy will be published here before launch.</p>
+
+  <h2>Unsubscribe anytime</h2>
+  <!-- placeholder: confirm with Myles -->
+  <p>Every email we send has an unsubscribe link. You can also write to <a class="u" href="mailto:veil.clothing.support@gmail.com" data-mail>veil.clothing.support@gmail.com</a> and we will take you off the list.</p>
+
+  <a class="btn" href="index.html" data-back>Back to VEIL</a>
+</main>
+
+<script>
+// go back to the page the visitor came from (privacy.html?from=gothic returns to gothic.html)
+(function () {
+  var C = window.VEIL_CONFIG || {}, vibes = C.vibes || {}, f = (location.search.match(/[?&]from=([a-z-]+)/) || [])[1];
+  var back = (Object.prototype.hasOwnProperty.call(vibes, f) && vibes[f].page) || 'index.html';
+  document.querySelectorAll('[data-back]').forEach(function (a) { a.href = back + '?intro=0'; });
+  var m = document.querySelector('[data-mail]');
+  if (m && C.supportEmail) { m.href = 'mailto:' + C.supportEmail; m.textContent = C.supportEmail; }
+})();
+</script>
+</body>
+</html>

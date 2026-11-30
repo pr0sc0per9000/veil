@@ -1,0 +1,352 @@
+/* VEIL, reveal: the drop, then the jeans. One stylesheet for all three vibes, mobile first.
+   ONE interface from top to bottom: the approved hero's. White serif type on near-black, thin hairlines, a plain white button.
+   The colour comes from the photographs only: the scene, razor sharp, the whole screen, and the jeans.
+   Layers, bottom to top:  .world (the scene photo)  <  .hero-media (the film)  <  .stage (fog canvas)  <  words and the jeans. */
+:root {
+  --bg: #030303;
+  --night: #000;
+  --fg: #e3e2e2;
+  --white: #fff;
+  --mid: #a3a19c;
+  --dim: #66645f;
+  --line: rgba(227, 226, 226, .16);
+  --line2: rgba(227, 226, 226, .38);
+  --lamp: #d9b192;
+  --pos: 50% 50%; --pos-p: 50% 50%;
+  --o: 50% 56%; --o-p: 50% 56%;
+
+  --serif: 'Cormorant Garamond', 'Times New Roman', serif;
+  --sans: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif;
+  --pad: 18px;
+  --hdr: 64px;
+  --beat: 830ms;
+  --open: 640ms;
+  --open-ease: cubic-bezier(.82, 0, .18, 1);
+  --calm: cubic-bezier(.25, 0, .2, 1);
+  color-scheme: dark;
+}
+@media (min-width: 900px) { :root { --pad: 32px; --hdr: 76px; } }
+@property --p { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+[hidden] { display: none !important; }
+html { background: var(--bg); color: var(--fg); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 400 15px/1.5 var(--sans);
+  min-height: 100vh; min-height: 100svh; overflow-x: clip;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1;
+}
+html.sheet-open body { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; border-radius: 0; text-transform: inherit; letter-spacing: inherit; }
+img, video { display: block; max-width: 100%; }
+ul { list-style: none; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+:focus { outline: none; }
+:focus-visible { outline: 1px solid var(--lamp); outline-offset: 3px; }
+::selection { background: var(--fg); color: #000; }
+
+/* type: serif capitals for anything you press, sans only for fine print */
+.caps, .btn, .ftr-nav a, .sheet-head, .cd i {
+  font-family: var(--serif); font-weight: 600; text-transform: uppercase; letter-spacing: .16em;
+}
+
+/* the soft logo: light in fog, not a sticker */
+.hdr-logo img, .hero-logo img, .cut-logo, .ftr-logo { opacity: .92; filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+
+/* ---------------------------------------------------------------- header: small logo and Bag */
+.hdr {
+  position: fixed; inset: 0 0 auto; z-index: 40; height: var(--hdr);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 0 var(--pad); pointer-events: none; color: var(--fg);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .7);
+}
+/* the soft dark band behind the header words sits UNDER the page content, so nothing that scrolls past it is ever dimmed */
+.hdr-shade { position: fixed; inset: 0 0 auto; height: calc(var(--hdr) + 34px); z-index: 4; pointer-events: none; opacity: var(--hdr-now, .55);
+  background: linear-gradient(to bottom, rgba(3, 3, 3, 1), rgba(3, 3, 3, .66) 42%, rgba(3, 3, 3, .22) 76%, transparent); }
+/* over the closing dark section the header is plain black with a hairline, so the page slides cleanly underneath it.
+   It switches at the instant that section's top edge meets the header (black on black), so there is nothing to fade. */
+.hdr::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--night); border-bottom: 1px solid var(--line); opacity: 0; }
+.hdr a, .hdr button { pointer-events: auto; }
+html.hdr-off .hdr a, html.hdr-off .hdr button { pointer-events: none; }
+.hdr-logo { display: block; padding: 6px 0; }
+.hdr-logo img { height: 32px; width: auto; }
+@media (min-width: 900px) { .hdr-logo img { height: 38px; } }
+.hdr-shop, .hdr-bag { font-size: 15px; padding: 14px 0; min-height: 48px; display: flex; align-items: center; }
+.hdr-shop { justify-self: start; }
+.hdr-bag { justify-self: end; gap: .5em; }
+html:not(.scrolled) .hdr-logo { opacity: 0; pointer-events: none; }
+html.hdr-solid .hdr::after { opacity: 1; }
+/* over the photo the header words carry their own soft dark halo, so they read on bright leaves or stone without a band across the picture */
+html.scrolled .hdr { text-shadow: 0 0 3px rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .7), 0 1px 28px rgba(0, 0, 0, .6); }
+html.scrolled .hdr-logo img { filter: blur(.3px) drop-shadow(0 0 3px rgba(0, 0, 0, .45)) drop-shadow(0 0 14px rgba(0, 0, 0, .6)); }
+html.scrolled.hdr-solid .hdr-logo img { filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+
+/* ---------------------------------------------------------------- the one button (approved): a plain white slab, black serif capitals */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 58px; padding: 0 22px; font-size: 16px; border-radius: 0;
+  background: var(--fg); color: #000; transition: background-color .3s, box-shadow .3s;
+}
+.btn:hover { background: var(--white); box-shadow: 0 0 28px rgba(255, 255, 255, .14); }
+
+/* ---------------------------------------------------------------- THE WORLD: the scene, always razor sharp underneath, the whole screen */
+.world { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; overflow: hidden; background: var(--bg); opacity: .001; pointer-events: none; }
+.world picture { position: absolute; inset: 0; }
+.world-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos); transform-origin: var(--o); transform: scale(var(--z, 1.1)); }
+@media (max-aspect-ratio: 1/1) { .world-img { object-position: var(--pos-p); transform-origin: var(--o-p); } }
+/* the fog, the grain and the film turning to colour (stage.js) */
+.stage { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; display: block; }
+/* no WebGL: a plain fog fade does the same job */
+.fogfall { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: var(--fogfall, 0);
+  background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(92, 98, 102, 1), rgba(28, 31, 33, 1) 60%, rgba(10, 11, 12, 1) 100%); }
+html.no-gl .world-img { filter: grayscale(calc(1 - var(--dev, 1))) blur(calc((1 - var(--dev, 1)) * 10px)) brightness(calc(.55 + var(--dev, 1) * .45)); }
+
+/* slow fog at the foot of the hero + vignette: behind the words, gone before the scene */
+.atmos { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; opacity: var(--atmos, 1); }
+.fog {
+  position: absolute; left: 0; bottom: -6%; width: 200%; height: 62%;
+  background: url(media/fog.webp) repeat-x 0 100% / 50% 100%; opacity: .14; will-change: transform;
+  -webkit-mask-image: linear-gradient(to top, #000 25%, transparent); mask-image: linear-gradient(to top, #000 25%, transparent);
+  animation: drift 120s linear infinite;
+}
+.fog--b { bottom: -22%; height: 85%; opacity: .08; background-size: 50% 80%; animation-duration: 180s; animation-direction: reverse; }
+@keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.vignette { position: absolute; inset: 0; background: radial-gradient(130% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, .7)); }
+/* film grain over the dark half of the page only */
+.grain { position: fixed; inset: -64px; z-index: 110; pointer-events: none; background: url(media/grain.png) 0 0 / 160px 160px; opacity: calc(.105 * var(--grain, 1)); animation: grain .8s steps(4) infinite; }
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-31px, 17px, 0); }
+  50% { transform: translate3d(23px, -40px, 0); } 75% { transform: translate3d(-12px, 36px, 0); } 100% { transform: translate3d(40px, -9px, 0); }
+}
+
+/* ================================================================ THE SWORD CUT (the approved intro)
+   The logo holds, a line of light draws along the sword over one beat, a held breath, then the veil opens. */
+.cut { pointer-events: none; }
+.cut-half { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--bg); overflow: hidden; will-change: transform; }
+.cut-top { top: 0; }
+.cut-bot { bottom: 0; }
+.cut-half::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(223, 231, 245, .4), transparent); }
+.cut-top::after { bottom: 0; }
+.cut-bot::after { top: 0; }
+.cut-logo { position: absolute; left: 50%; width: min(60vw, 420px); max-width: none; }
+.cut-top .cut-logo { bottom: 0; transform: translate(-50%, 51.5%); }  /* the sword sits 48.5% down the logo */
+.cut-bot .cut-logo { top: 0; transform: translate(-50%, -48.5%); }
+.cut-blade {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; z-index: 2;
+  background: linear-gradient(90deg, transparent 0, #dfe7f5 25%, #fff 50%, #dfe7f5 75%, transparent);
+  box-shadow: 0 0 16px 1px rgba(223, 231, 245, .55); transform: scaleX(0); transform-origin: 0 50%;
+}
+@keyframes blade-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes blade-fade { to { opacity: 0; } }
+@keyframes open-up { to { transform: translate3d(0, -101%, 0); } }
+@keyframes open-down { to { transform: translate3d(0, 101%, 0); } }
+@keyframes logo-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes veil-hide { to { visibility: hidden; } }
+.veil { position: fixed; inset: 0; z-index: 100; --blade-at: 0ms; --open-at: calc(var(--beat) * 1.4); animation: veil-hide 0s calc(var(--open-at) + var(--open)) forwards; }
+html.intro .veil { --blade-at: var(--beat); --open-at: calc(var(--beat) * 2.5); }   /* first visit: the logo emerges, then the light */
+html.intro .veil .cut-logo { animation: logo-in var(--beat) ease-out both; }
+.veil .cut-blade { animation: blade-draw var(--beat) cubic-bezier(.45, 0, .25, 1) var(--blade-at) both, blade-fade .5s ease var(--open-at) forwards; }
+.veil .cut-top { animation: open-up var(--open) var(--open-ease) var(--open-at) forwards; }
+.veil .cut-bot { animation: open-down var(--open) var(--open-ease) var(--open-at) forwards; }
+html.no-veil .veil { display: none; }
+
+/* ---------------------------------------------------------------- waitlist (approved): big and obvious */
+.wl { width: 100%; max-width: 440px; text-align: left; position: relative; }
+.wl-row { border-bottom: 1px solid var(--line2); transition: border-color .3s; }
+.wl-row:focus-within { border-color: var(--fg); }
+.wl input[type="email"] {
+  width: 100%; height: 58px; padding: 0 2px; background: transparent; border: 0; border-radius: 0; outline: none;
+  color: var(--fg); font: 400 18px/1 var(--sans); letter-spacing: .01em;   /* >=16px: no iOS zoom */
+}
+.wl input[type="email"]::placeholder { color: var(--mid); font-family: var(--serif); font-weight: 600; font-size: 16px; letter-spacing: .16em; text-transform: uppercase; }
+.wl-btn { margin-top: 12px; }
+.wl-consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; font-size: 14px; line-height: 1.4; color: var(--mid); }
+.wl-consent label { cursor: pointer; }
+.wl-consent input {
+  -webkit-appearance: none; appearance: none; flex: none; width: 22px; height: 22px; margin-top: -1px;
+  border: 1px solid var(--line2); background: transparent; display: grid; place-content: center; cursor: pointer;
+}
+.wl-consent input:checked { background: var(--fg); border-color: var(--fg); }
+.wl-consent input:checked::after { content: ''; width: 11px; height: 6px; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: translate(0, -1px) rotate(-45deg); }
+.wl-consent.nudge { animation: nudge .5s; }
+.wl-consent.nudge input { border-color: var(--lamp); }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+/* "Unsubscribe anytime" is the link to the privacy page */
+.wl-unsub { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.wl-unsub:hover { color: var(--white); }
+.wl-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.wl-msg { margin-top: 6px; padding-left: 34px; font-size: 13px; color: var(--mid); }
+.wl-msg:empty { display: none; }
+.wl-msg.err { color: var(--lamp); }
+.wl-done { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 64px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2);
+  font: 600 16px/1.2 var(--serif); letter-spacing: .16em; text-transform: uppercase; animation: calm-in 1.4s var(--calm); }
+.wl-done-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 14px var(--lamp); animation: pulse 3.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+@keyframes calm-in { from { opacity: 0; } }
+
+/* ---------------------------------------------------------------- countdown (approved) */
+.cd { display: flex; justify-content: center; gap: clamp(16px, 5vw, 40px); margin: 4px 0 22px; }
+.cd-u { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cd b { font: 300 clamp(52px, 15vw, 96px)/.88 var(--serif); font-variant-numeric: lining-nums tabular-nums; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.cd i { font-style: normal; font-size: 12px; color: var(--mid); }
+.cd-date { font: 300 clamp(34px, 10.5vw, 84px)/1.02 var(--serif); letter-spacing: .14em; margin-right: -.14em; text-transform: uppercase; display: inline-block; text-align: center; }
+.cd--sm b { font-size: clamp(44px, 12vw, 72px); }
+.phase-live .cd, .phase-live [data-waitlist] { display: none; }
+.hero-live { display: none; max-width: 320px; }
+.phase-live .hero-live { display: flex; }
+
+/* ---------------------------------------------------------------- 1. HERO: one long calm shot under lifting fog, old film */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 620px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; }
+.js .hero { --p: 0; transition: --p 4.4s var(--calm); }
+.js .hero.lifted { --p: 1; }
+.js .hero.lifted.breath { --p: .72; transition: --p .9s ease-in-out; }   /* a light haze masks the loop point */
+/* the film stays put while the words scroll away: the camera does not pan, it walks forward into the fog */
+.hero-media { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; z-index: 1; pointer-events: none; overflow: hidden;
+  filter: blur(calc((1 - var(--p)) * 14px + var(--close, 0) * 6px)) brightness(calc(.35 + var(--p) * .65)); }
+/* old-timey: fully black and white, soft, a little low-res */
+.hero-video { width: 100%; height: 100%; object-fit: cover; transform: scale(calc(1.06 - var(--p) * .06 + var(--close, 0) * .14)); transform-origin: 50% 45%;
+  filter: grayscale(1) contrast(1.1) brightness(.9) blur(.6px); animation: flicker 4.3s steps(1, end) infinite; }
+@keyframes flicker { 0% { opacity: 1; } 7% { opacity: .955; } 9% { opacity: 1; } 31% { opacity: .97; } 34% { opacity: 1; } 58% { opacity: .95; } 59% { opacity: 1; } 83% { opacity: .975; } 86% { opacity: 1; } }
+.hero-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(1 - var(--shut, 0)); background: linear-gradient(to bottom, rgba(3, 3, 3, .55) 0%, rgba(3, 3, 3, 0) 26%, rgba(3, 3, 3, 0) 44%, rgba(3, 3, 3, .82) 72%, #030303 100%); }
+/* the hero's dark foot feathers out below it: no hard edge when it scrolls */
+.hero::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 46vh; z-index: 1; pointer-events: none; opacity: calc(1 - var(--shut, 0));
+  background: linear-gradient(to bottom, #030303, rgba(3, 3, 3, .8) 24%, rgba(3, 3, 3, .45) 55%, rgba(3, 3, 3, .14) 82%, transparent); }
+/* FOG FROM BELOW: under the hero there is only fog. The film is fixed to the screen, so without this it would show in the gap beneath the
+   hero's foot while you scroll down to the fog bank (Joe, 30 Nov: "it shows the video underneath"). A plain dark floor continues below the
+   hero, the hero keeps its own shade, and both are dropped the instant the fog has shut (html.in-scene, set by stage.js). */
+html.fog-below:not(.reduced) .hero::after { height: 130vh; height: 130lvh; background: #030303; opacity: 1; }
+html.fog-below:not(.reduced) .hero-shade { opacity: 1; }
+html.fog-below.in-scene:not(.reduced) .hero::after { opacity: 0; }
+/* a soft dark backing that travels with the countdown and the form, above the fog: the words stay crisp while fog rolls in behind them */
+.hero-back { position: absolute; left: 0; right: 0; top: 42%; bottom: -15vh; z-index: 3; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(3, 3, 3, .66) 26%, rgba(3, 3, 3, .7) 74%, rgba(3, 3, 3, .34) 90%, transparent); }
+.hero-top { position: relative; z-index: 5; padding-top: calc(var(--hdr) - 6px); width: 100%; display: flex; justify-content: center; }
+.hero-logo img { width: min(64vw, 420px); height: auto; }
+.hero-bottom { position: relative; z-index: 5; width: 100%; max-width: 476px; padding: 0 var(--pad) calc(74px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
+.js .hero-logo, .js .hero-bottom .cd, .js .hero-bottom .wl, .js .hero-live, .js .cue > * { opacity: 0; transition: opacity 2.4s var(--calm); }
+.js .hero.shown .hero-logo { opacity: 1; }
+.js .hero.shown .hero-bottom .cd { opacity: 1; transition-delay: 1.2s; }
+.js .hero.shown .hero-bottom .wl, .js .hero.shown .hero-live { opacity: 1; transition-delay: 2s; }
+.js .hero.shown .cue > * { opacity: 1; transition-delay: 2.8s; }
+/* scroll cue: the word and a thin line with a light running down it */
+.cue { opacity: var(--cue, 1); position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 8px 18px 0; color: var(--fg); }
+.cue span { font: 600 11px/1 var(--serif); letter-spacing: .36em; margin-right: -.36em; text-transform: uppercase; }
+.cue i { position: relative; display: block; width: 1px; height: 28px; background: rgba(227, 226, 226, .26); overflow: hidden; }
+.cue i::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 14px; background: var(--white); animation: cue 2.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes cue { 0% { transform: translateY(-15px); } 72%, 100% { transform: translateY(29px); } }
+@media (min-width: 900px) {
+  .hero-media { left: 50%; width: calc(100svh * .5625); min-width: 360px; margin-left: calc(max(360px, 100svh * .5625) / -2);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+  .hero-top { padding-top: calc(var(--hdr) - 4px); }
+  .hero-back { left: 50%; right: auto; width: 880px; margin-left: -440px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent); }
+  .hero-bottom { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .cue { bottom: 18px; }
+}
+
+/* ---------------------------------------------------------------- 2. THE JEANS, in the scene.
+   .run is a tall, empty stretch of page (stage.js sets its exact height from the timeline) with one screen, .pin, stuck inside it.
+   On that screen the jeans rise out of the grey fog as they are, the first thing on the page in full colour and full sharpness,
+   settle in the centre, and the colour spreads into the scene from where they stand (stage.js). The finished scene is the whole
+   screen: no band, no gradient, no words. When the run ends the screen lets go and scrolls on.
+   The jeans sit ABOVE the fog canvas, so at no scroll position are they fogged, faded or dimmed: they are only ever moved. No frame, no card. */
+.run { position: relative; height: 290vh; height: 290svh; pointer-events: none; }
+.pin { position: sticky; top: 0; z-index: 6; height: 100vh; height: 100svh; height: 100dvh; pointer-events: none; }
+/* the jeans, centred both ways on the screen. --jeans-y nudges them off the exact middle if the eye asks for it (0 = dead centre). */
+.arrive { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  transform: translate3d(0, 101vh, 0); will-change: transform; }
+.arrive > * { pointer-events: auto; }
+/* sized by the screen's width on a phone (never taller than about three quarters of it), by its height on a wide screen */
+.jeans { position: relative; flex: none; display: block; top: var(--jeans-y, 0px); width: min(76vw, 42.8vh); width: min(76vw, 42.8svh); aspect-ratio: 1158 / 2000; }
+.jeans picture, .jeans-img { display: block; width: 100%; height: 100%; }
+.jeans-img { position: relative; object-fit: contain; max-width: none;
+  /* ambient shade hugging the cut-out, so its edge is not knife-cut: no offset drop shadow, no glow, no outline */
+  filter: drop-shadow(0 0 7px rgba(0, 0, 0, .5)) drop-shadow(0 8px 30px rgba(0, 0, 0, .42)); }
+/* the scene falls back behind them: a soft shade and a slight defocus that die away well before the edges of the screen,
+   so the jeans hang in front of the scene with depth behind them and the scene still reaches all four edges untouched.
+   The jeans themselves are untouched. --shade and --defocus are per vibe (config.js).
+   --fall (stage.js) brings it in with the scroll: a trace of it in the fog, all of it once the scene is there. */
+.jeans-back { position: absolute; left: 50%; top: 50%; width: min(250%, 96vw); height: 118%; transform: translate(-50%, -50%); pointer-events: none; opacity: var(--fall, 1);
+  -webkit-backdrop-filter: blur(var(--defocus, 4px)); backdrop-filter: blur(var(--defocus, 4px));
+  background: radial-gradient(closest-side, rgba(0, 0, 0, var(--shade, .34)) 0, rgba(0, 0, 0, calc(var(--shade, .34) * .84)) 30%, rgba(0, 0, 0, calc(var(--shade, .34) * .46)) 56%, rgba(0, 0, 0, calc(var(--shade, .34) * .13)) 80%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, #000 30%, rgba(0, 0, 0, .58) 58%, rgba(0, 0, 0, .16) 82%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0, #000 30%, rgba(0, 0, 0, .58) 58%, rgba(0, 0, 0, .16) 82%, transparent 100%); }
+@media (min-aspect-ratio: 1/1) { .jeans { width: min(44vh, 60vw); width: min(44svh, 60vw); } }   /* 44svh wide = 76svh tall */
+
+/* ---------------------------------------------------------------- 3. a separate, plain dark section in the hero's own interface:
+   the name, the date, the countdown again, the drop email, one plain link; then the footer */
+.tail { position: relative; z-index: 6; background: var(--night); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }   /* at least one full screen: the page ends on plain dark, never on a strip of the scene */
+.gate { flex: 1 0 auto; padding: calc(var(--hdr) + 5vh) var(--pad) 8vh; display: flex; justify-content: center; align-items: center; scroll-margin-top: var(--hdr); }
+.gate-in { width: 100%; max-width: 1100px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.title { font: 300 clamp(32px, 9.7vw, 84px)/1 var(--serif); letter-spacing: .01em; text-wrap: balance; }
+.drop { margin-top: 12px; font: 600 13px/1.2 var(--serif); letter-spacing: .2em; margin-right: -.2em; text-transform: uppercase; color: var(--mid); }
+.phase-live .drop { display: none; }
+.gate .cd { margin-top: 7vh; }
+.gate .wl { text-align: left; }
+@media (min-width: 900px) {
+  .title { font-size: clamp(54px, 4.3vw, 80px); }
+  .drop { font-size: 14px; margin-top: 16px; }
+}
+@media (max-height: 700px) and (min-width: 900px) { .title { font-size: 48px; } }
+.lnk { font: 600 14px/1.2 var(--serif); letter-spacing: .16em; text-transform: uppercase; border-bottom: 1px solid var(--line2); padding-bottom: 4px; transition: border-color .25s; }
+.lnk:hover { border-color: var(--fg); }
+.more { margin-top: 34px; }
+.tail .btn--more { display: none; max-width: 320px; }
+.phase-live .tail .btn--more { display: flex; margin-top: 40px; }
+.phase-live .more { display: none; }
+.ftr { padding: 44px var(--pad) calc(30px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; border-top: 1px solid var(--line); }
+.ftr-logo { width: 132px; height: auto; }
+.ftr-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ftr-nav a { padding: 9px 0; font-size: 14px; }
+.ftr-nav .ftr-mail { font: 400 15px/1.2 var(--sans); text-transform: none; letter-spacing: .01em; color: var(--fg); }
+.ftr-nav a:hover { color: var(--white); }
+.ftr-c { color: var(--dim); font-size: 12px; }
+@media (min-width: 900px) { .ftr-nav { flex-direction: row; gap: 34px; } }
+
+/* ---------------------------------------------------------------- bag: a dark sheet, same type */
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .62); opacity: 0; transition: opacity .4s; }
+.scrim.is-open { opacity: 1; }
+.sheet {
+  position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 88vh; max-height: 88svh;
+  display: flex; flex-direction: column; background: #0a0a0a; color: var(--fg); border-top: 1px solid var(--line);
+  transform: translate3d(0, 101%, 0); transition: transform .5s var(--open-ease); outline: none; padding-bottom: env(safe-area-inset-bottom);
+}
+.sheet.is-open { transform: none; }
+.sheet-head { flex: none; display: flex; justify-content: space-between; align-items: center; padding: 14px var(--pad); border-bottom: 1px solid var(--line); font-size: 15px; }
+.sheet-head button { min-height: 44px; padding: 0 0 0 16px; color: var(--mid); }
+.sheet-head button:hover { color: var(--fg); }
+.sheet-body { flex: 1 1 auto; overflow: auto; padding: 20px var(--pad); overscroll-behavior: contain; }
+@media (min-width: 900px) { .sheet { top: 0; left: auto; width: 440px; max-height: none; border-top: 0; border-left: 1px solid var(--line); transform: translate3d(101%, 0, 0); } }
+.bag-empty { padding: 40px 0; text-align: center; font: 600 15px/1.9 var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--mid); }
+.bag-empty .lnk { color: var(--fg); }
+
+/* ---------------------------------------------------------------- privacy page */
+.doc { position: relative; z-index: 5; max-width: 620px; margin: 0 auto; padding: calc(var(--hdr) + 40px) var(--pad) 72px; }
+.doc-logo { width: min(46vw, 220px); height: auto; margin: 0 auto 44px; opacity: .92; filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+.doc h1 { font: 300 clamp(44px, 11vw, 68px)/1 var(--serif); letter-spacing: .1em; text-transform: uppercase; text-align: center; margin-bottom: 40px; }
+.doc h2 { font: 600 15px/1.3 var(--serif); letter-spacing: .16em; text-transform: uppercase; margin: 34px 0 10px; }
+.doc p { color: var(--mid); font-size: 16px; line-height: 1.6; }
+.doc p + p { margin-top: 10px; }
+.doc a.u { color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.doc .btn { max-width: 300px; margin: 48px auto 0; }
+
+/* ---------------------------------------------------------------- motion off: no intro, no fog show; the film, then the scene, plainly */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
+  .veil, .grain, .stage, .atmos { display: none !important; }
+  .hero { --p: 1 !important; }
+  .hero-media { position: absolute; }
+  .hero-logo, .hero-bottom .cd, .hero-bottom .wl, .hero-live, .cue > * { opacity: 1 !important; }
+  .world { opacity: 1 !important; }
+  .world-img { transform: none; }
+  .hero { background: var(--bg); z-index: 1; }
+  .run { height: auto !important; padding-top: 30vh; }
+  .pin { position: relative; }
+  .arrive { transform: none !important; }
+  .jeans-back { opacity: 1 !important; }
+}

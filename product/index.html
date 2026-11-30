@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- VEIL, the ONE product page. The gothic, forest and contrast homepages all link here:
+       index.html?from=gothic | forest | contrast     "Back" and the logo return to that homepage (default gothic)
+       index.html?phase=live                          the button reads "Add to bag" instead of "Notify me"
+     Deliberately plain and quiet: real photos on a dark neutral page, the approved hero's type, field and button.
+     Opens from file:// with a double-click. The product name and the switches live in config.js (the name is written
+     nowhere else: [data-product-name] is filled from it). Photos are made by _tools/build_media.py. -->
+<html lang="en" class="phase-countdown" data-page="product">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VEIL</title>
+<meta name="description" content="VEIL Denim. Drops Wednesday, December 9.">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preload" as="image" href="media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- the approved hero's two typefaces, same request as the homepages (so it is already cached when you arrive from one) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter+Tight:wght@400;500&display=swap">
+<link rel="stylesheet" href="product.css">
+<script src="config.js"></script>
+<script src="boot.js"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="hdr-back caps" href="../index.html" data-home>Back</a>
+  <a class="hdr-logo" href="../index.html" data-home aria-label="VEIL, back to the homepage"><img src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <span class="hdr-bag caps">Bag <span data-bag-count>0</span></span>
+</header>
+
+<main class="pdp">
+
+  <!-- ============================================================ photos: real photos only, in this order -->
+  <section class="gal" aria-label="Photos" data-gallery>
+    <div class="gal-stage">
+      <div class="gal-track" data-track tabindex="0" aria-label="Photos, 6 in all. Swipe, or use the arrow keys.">
+        <div class="gal-slide"><img alt="Front, laid flat" width="1440" height="1800" decoding="async" fetchpriority="high"
+          src="media/p1-front-1440.webp" srcset="media/p1-front-960.webp 960w, media/p1-front-1440.webp 1440w, media/p1-front-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+        <div class="gal-slide"><img alt="Back, with the arch-stitched pockets" width="1440" height="1800" decoding="async"
+          src="media/p2-back-1440.webp" srcset="media/p2-back-960.webp 960w, media/p2-back-1440.webp 1440w, media/p2-back-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+        <div class="gal-slide"><img alt="Laid flat on marble" width="1440" height="1800" decoding="async"
+          src="media/p3-marble-1440.webp" srcset="media/p3-marble-960.webp 960w, media/p3-marble-1440.webp 1440w, media/p3-marble-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+        <div class="gal-slide"><img alt="Worn, from behind, showing the arch-stitched pockets" width="1440" height="1800" decoding="async"
+          src="media/p4-fit-1440.webp" srcset="media/p4-fit-960.webp 960w, media/p4-fit-1440.webp 1440w, media/p4-fit-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+        <div class="gal-slide"><img alt="Worn, from behind, walking in the woods" width="1440" height="1800" decoding="async"
+          src="media/p5-woods-1440.webp" srcset="media/p5-woods-960.webp 960w, media/p5-woods-1440.webp 1440w, media/p5-woods-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+        <div class="gal-slide"><img alt="Walking the river trail" width="1440" height="1800" decoding="async"
+          src="media/p6-walk-1440.webp" srcset="media/p6-walk-960.webp 960w, media/p6-walk-1440.webp 1440w, media/p6-walk-1920.webp 1920w"
+          sizes="(min-width: 900px) calc(min(46vw, (100vh - 246px) * 0.8) * 2), 100vw"></div>
+      </div>
+      <button type="button" class="gal-arrow gal-prev" data-prev aria-label="Previous photo" disabled><svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true"><path d="M12 2 2 13l10 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button>
+      <button type="button" class="gal-arrow gal-next" data-next aria-label="Next photo"><svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true"><path d="M2 2l10 11L2 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button>
+    </div>
+    <ul class="gal-thumbs" data-thumbs>
+      <li><button type="button" class="gal-thumb is-on" aria-label="Photo 1 of 6: front" aria-current="true"><img src="media/p1-front-th.webp" alt="" width="200" height="250"></button></li>
+      <li><button type="button" class="gal-thumb" aria-label="Photo 2 of 6: back"><img src="media/p2-back-th.webp" alt="" width="200" height="250"></button></li>
+      <li><button type="button" class="gal-thumb" aria-label="Photo 3 of 6: on marble"><img src="media/p3-marble-th.webp" alt="" width="200" height="250"></button></li>
+      <li><button type="button" class="gal-thumb" aria-label="Photo 4 of 6: worn, from behind"><img src="media/p4-fit-th.webp" alt="" width="200" height="250"></button></li>
+      <li><button type="button" class="gal-thumb" aria-label="Photo 5 of 6: worn, in the woods"><img src="media/p5-woods-th.webp" alt="" width="200" height="250"></button></li>
+      <li><button type="button" class="gal-thumb" aria-label="Photo 6 of 6: on the river trail"><img src="media/p6-walk-th.webp" alt="" width="200" height="250"></button></li>
+    </ul>
+  </section>
+
+  <!-- ============================================================ the product -->
+  <section class="info" aria-labelledby="p-name">
+    <!-- the name comes from config.js (productName) -->
+    <h1 class="p-title" id="p-name" data-product-name></h1><script>VEIL_fillName()</script>
+    <p class="p-wash">Dark wash</p>
+
+    <!-- placeholder: confirm with Myles (price is $98 in his draft) -->
+    <p class="p-price">$98</p>
+    <p class="p-drop caps when-countdown">Drops Wednesday, Dec 9</p>
+
+    <div class="p-sizes" data-sizes>
+      <div class="p-sizes-head">
+        <span class="caps" id="sz-label">Size</span>
+        <a class="p-link caps" href="#fit" data-size-guide>Size guide</a>
+      </div>
+      <!-- placeholder: confirm with Myles (the size run, waist × length) -->
+      <div class="sz-grid" role="group" aria-labelledby="sz-label">
+        <button type="button" class="sz" aria-pressed="false" data-size="28x30">28<span class="x">×</span>30</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="29x32">29<span class="x">×</span>32</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="30x32">30<span class="x">×</span>32</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="31x32">31<span class="x">×</span>32</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="32x32">32<span class="x">×</span>32</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="33x32">33<span class="x">×</span>32</button>
+        <button type="button" class="sz" aria-pressed="false" data-size="34x32">34<span class="x">×</span>32</button>
+      </div>
+      <p class="sz-msg" data-size-msg role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- the one button. Countdown: "Notify me" opens the email field (the approved hero's field and consent line).
+         Live (?phase=live or config.js): "Add to bag". -->
+    <form class="cta" data-cta novalidate>
+      <div class="cta-more when-countdown" data-cta-more>
+        <div class="cta-more-in">
+          <div class="wl-row">
+            <label class="sr-only" for="nf-email">Email address</label>
+            <input id="nf-email" type="email" name="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Your email">
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn" data-cta-btn><span class="when-countdown">Notify me</span><span class="when-live" data-add-label>Add to bag</span></button>
+      <div class="cta-more when-countdown" data-cta-more>
+        <div class="cta-more-in">
+          <label class="wl-consent" for="nf-consent">
+            <input id="nf-consent" type="checkbox" name="consent">
+            <span>Email me when VEIL drops. <a class="wl-unsub" href="privacy.html" data-keep>Unsubscribe anytime</a>.</span>
+          </label>
+          <p class="wl-msg" data-cta-msg role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <!-- honeypot: invisible to people, irresistible to bots -->
+      <div class="wl-hp" aria-hidden="true"><label>Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
+    </form>
+    <p class="wl-done caps" data-cta-done hidden>Check your inbox to confirm</p>
+
+    <!-- ============================================================ fold-outs
+         Known facts only: bootcut, dark wash, the size run. Everything else is a neutral placeholder. -->
+    <div class="folds">
+      <section class="fold" id="fit">
+        <h2><button type="button" class="fold-h caps" aria-expanded="false" aria-controls="fold-fit"><span>Fit &amp; size guide</span><i class="fold-ico" aria-hidden="true"></i></button></h2>
+        <div class="fold-b" id="fold-fit" role="region" aria-label="Fit and size guide">
+          <div class="fold-in">
+            <p>Bootcut. Dark wash.</p>
+            <!-- placeholder: confirm with Myles (the size run) -->
+            <p>Sizes are waist × length.</p>
+            <p class="fold-sizes"><span>28 × 30</span><span>29 × 32</span><span>30 × 32</span><span>31 × 32</span><span>32 × 32</span><span>33 × 32</span><span>34 × 32</span></p>
+            <!-- placeholder: confirm with Myles -->
+            <p>Measurements for each size will be listed here.</p>
+          </div>
+        </div>
+      </section>
+      <section class="fold" id="shipping">
+        <h2><button type="button" class="fold-h caps" aria-expanded="false" aria-controls="fold-shipping"><span>Shipping &amp; returns</span><i class="fold-ico" aria-hidden="true"></i></button></h2>
+        <div class="fold-b" id="fold-shipping" role="region" aria-label="Shipping and returns">
+          <div class="fold-in">
+            <!-- placeholder: confirm with Myles -->
+            <p>Shipping and returns details will be listed here.</p>
+            <p>Questions: <a href="mailto:veil.clothing.support@gmail.com">veil.clothing.support@gmail.com</a></p>
+          </div>
+        </div>
+      </section>
+      <section class="fold" id="care">
+        <h2><button type="button" class="fold-h caps" aria-expanded="false" aria-controls="fold-care"><span>Care</span><i class="fold-ico" aria-hidden="true"></i></button></h2>
+        <div class="fold-b" id="fold-care" role="region" aria-label="Care">
+          <div class="fold-in">
+            <!-- placeholder: confirm with Myles -->
+            <p>Care instructions will be listed here.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <a class="ftr-logo" href="../index.html" data-home aria-label="VEIL, back to the homepage"><img src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <nav class="ftr-nav" aria-label="Contact">
+    <a class="caps" href="https://www.instagram.com/veil.denim/" target="_blank" rel="noopener">Instagram</a>
+    <a class="ftr-mail" href="mailto:veil.clothing.support@gmail.com">veil.clothing.support@gmail.com</a>
+    <a class="caps" href="privacy.html" data-keep>Privacy</a>
+  </nav>
+</footer>
+
+<script src="waitlist.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

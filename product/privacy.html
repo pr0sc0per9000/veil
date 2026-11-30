@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- VEIL product page: privacy, in the same plain style.
+     ====================================================================================================
+     PLACEHOLDER TEXT. Everything inside <main> below is stand-in copy written for the concept round.
+     It is NOT a legal privacy policy. Replace it with the real one (email provider, who to contact,
+     how long data is kept, people's rights where they live) before collecting a single email.
+     ==================================================================================================== -->
+<html lang="en" class="phase-countdown" data-page="privacy">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · VEIL</title>
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="media/favicon.png">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
+<link rel="preload" as="image" href="media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter+Tight:wght@400;500&display=swap">
+<link rel="stylesheet" href="product.css">
+<script src="config.js"></script>
+<script src="boot.js"></script>
+</head>
+<body>
+
+<header class="hdr">
+  <a class="hdr-back caps" href="index.html" data-keep>Back</a>
+  <a class="hdr-logo" href="../index.html" data-home aria-label="VEIL, back to the homepage"><img src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <span></span>
+</header>
+
+<main class="doc">
+  <h1>Privacy</h1>
+  <div class="doc-rule"></div>
+
+  <!-- placeholder: confirm with Myles -->
+  <h2 class="caps">The drop email</h2>
+  <p>When you give us your email, we use it to tell you when VEIL drops.</p>
+
+  <!-- placeholder: confirm with Myles -->
+  <h2 class="caps">Unsubscribe anytime</h2>
+  <p>Every email we send has an unsubscribe link. You can also write to us and we will take you off the list.</p>
+
+  <!-- placeholder: confirm with Myles -->
+  <h2 class="caps">Contact</h2>
+  <p><a href="mailto:veil.clothing.support@gmail.com">veil.clothing.support@gmail.com</a></p>
+</main>
+
+<footer class="ftr">
+  <a class="ftr-logo" href="../index.html" data-home aria-label="VEIL, back to the homepage"><img src="media/logo.png" alt="VEIL" width="845" height="483"></a>
+  <nav class="ftr-nav" aria-label="Contact">
+    <a class="caps" href="https://www.instagram.com/veil.denim/" target="_blank" rel="noopener">Instagram</a>
+    <a class="ftr-mail" href="mailto:veil.clothing.support@gmail.com">veil.clothing.support@gmail.com</a>
+    <a class="caps" href="index.html" data-keep data-product-name></a>
+  </nav>
+</footer>
+
+<script>
+/* "Back" returns to the product page, and the logo to the homepage this visit came from (boot.js reads ?from). */
+(function () {
+  var q = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  if (window.VEIL_HOME) q('a[data-home]').forEach(function (a) { a.setAttribute('href', window.VEIL_HOME); });
+  if (window.VEIL_fillName) VEIL_fillName();   // the product name, from config.js
+  if (window.VEIL_QUERY) q('a[data-keep]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').split('?')[0] + window.VEIL_QUERY); });
+})();
+</script>
+</body>
+</html>
