@@ -210,3 +210,6 @@ h1, h2 { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .001ms !important; transition-delay: 0s !important; }
 }
+
+/* phones and tablets: no CSS filter on the logo. An iPhone draws a filtered picture at low resolution and stretches it (the blurry logo Joe saw, 30 Nov). */
+@media (hover: none) and (pointer: coarse) { .hdr-logo img, .ftr-logo img { filter: none; } }
