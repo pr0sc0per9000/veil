@@ -22,10 +22,14 @@
   /* ---- the world behind the page. Bottom to top: the scene (a real stock photo, razor sharp, full colour, the whole screen),
           the old film (video, inside the hero), then one canvas that draws the fog, the grain and the film turning to colour. ---- */
   '<div class="world" aria-hidden="true">' +
+    (V.video
+      /* THE VIDEO SWITCH (config.js vibes[...].video): one of their own videos is the scene. stage.js gives it its source and plays it. */
+      ? '<video class="world-img world-vid" poster="media/vid-' + esc(V.video) + '.jpg" muted loop playsinline preload="auto" tabindex="-1"></video>'
+      :
     '<picture>' +
       '<source media="(max-aspect-ratio: 1/1)" srcset="' + ph + '-p-1100.webp 1100w, ' + ph + '-p.webp 1650w" sizes="125vw">' +
       '<img class="world-img" srcset="' + ph + '-1920.webp 1920w, ' + ph + '-2560.webp 2560w, ' + ph + '.webp 3840w" sizes="130vw" src="' + ph + '-2560.webp" alt="" decoding="async">' +
-    '</picture>' +
+    '</picture>') +
   '</div>' +
   '<canvas class="stage" aria-hidden="true"></canvas>' +
   '<i class="hdr-shade" aria-hidden="true"></i>' +
@@ -76,6 +80,7 @@
         '<img class="ftr-logo" src="media/logo.png" alt="VEIL" width="845" height="483" loading="lazy">' +
         '<nav class="ftr-nav" aria-label="Contact">' +
           '<a href="' + esc((C.social || {}).instagram) + '" target="_blank" rel="noopener">Instagram</a>' +
+          '<a href="' + esc((C.social || {}).tiktok) + '" target="_blank" rel="noopener">TikTok</a>' +
           '<a class="ftr-mail" href="mailto:' + esc(C.supportEmail) + '">' + esc(C.supportEmail) + '</a>' +
           '<a href="' + esc(C.privacyUrl || 'privacy.html') + '?from=' + esc(vibe) + '">Privacy</a>' +
         '</nav>' +

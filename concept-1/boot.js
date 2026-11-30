@@ -21,6 +21,8 @@
   var vibes = C.vibes || {}, name = h.getAttribute('data-vibe') || 'forest';
   if (!Object.prototype.hasOwnProperty.call(vibes, name)) name = 'forest';
   var V = vibes[name] || {};
+  // for tuning a scene without editing config.js: ?tune={"pos":"50% 10%","shade":0.5}  (any vibe setting; nothing links to this)
+  try { var tn = new URLSearchParams(location.search).get('tune'); if (tn) { var o = JSON.parse(tn); for (var k in o) V[k] = o[k]; } } catch (e) {}
   window.VEIL_VIBE = name; window.VEIL_VIBE_CFG = V;
   window.VEIL_SHOP = (C.productPage || '#') + (V.from ? '?from=' + V.from : '');   // the product page, told which page to come back to
   h.classList.add('vibe-' + name, 'fog-' + (V.fog === 'below' ? 'below' : 'above'));

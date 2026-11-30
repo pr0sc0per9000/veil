@@ -28,6 +28,7 @@
   var VEIL = window.VEIL = window.VEIL || {};
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var BELOW = V.fog === 'below';   // THE FOG DIRECTION SWITCH (config.js)
+  var VID = V.video || null;       // THE VIDEO SWITCH (config.js): the scene is one of their own videos instead of a photo
   var hero = d.querySelector('[data-hero]');
   if (!hero) return;
   var video = hero.querySelector('video'), media = hero.querySelector('.hero-media');
@@ -275,8 +276,66 @@
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); gl = null; fallback(); });
     return true;
   }
+  /* A VIDEO SCENE (config.js vibes[...].video). The sharp layer underneath is a <video> instead of an <img>, and the "old film" copy is
+     that same video, one frame at a time: every frame it shows is handed to the shader, so the black-and-white film and the colour video
+     under it are the same moving picture. The clip arrives as text inside media/vid-NAME.js (a page opened from a file cannot give a video
+     FILE to a shader) and is turned back into a video here. It plays, silent and looping, only while the scene is on screen. */
+  var vidReady = false, vidT = -1, vidBad = false, vcan = null;
+  function playVid(on) {
+    if (!VID || !wimg || !wimg.play || !vidReady) return;
+    if (on) { var pp = wimg.play(); if (pp && pp.catch) pp.catch(function () {}); } else wimg.pause();
+  }
+  function loadVid() {
+    if (texKey === 'v' || !wimg) return;
+    texKey = 'v';
+    var s = d.createElement('script');
+    s.src = 'media/vid-' + VID + '.js';
+    s.onload = function () {
+      var T = window.VEIL_VID; window.VEIL_VID = null;
+      if (!T) return;
+      var url = T.src;
+      try {
+        var bin = atob(T.src.slice(T.src.indexOf(',') + 1)), n = bin.length, u8 = new Uint8Array(n);
+        for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+        url = URL.createObjectURL(new Blob([u8], { type: 'video/mp4' }));
+      } catch (e) {}
+      wimg.muted = true; wimg.defaultMuted = true; wimg.loop = true; wimg.playsInline = true;
+      if (V.rate) wimg.defaultPlaybackRate = wimg.playbackRate = V.rate;
+      wimg.addEventListener('loadeddata', function () {
+        texAi = wimg.videoWidth / wimg.videoHeight; texel = [1 / wimg.videoWidth, 1 / wimg.videoHeight];
+        vidReady = true; measure(); playVid(!!state.scene); kick();
+      });
+      wimg.src = url;
+    };
+    d.head.appendChild(s);
+  }
+  // the frame the video is showing right now becomes the film copy (only when it has moved on to a new frame)
+  function vidFrame() {
+    if (!gl || !vidReady || vidBad || wimg.readyState < 2 || wimg.currentTime === vidT) return;
+    vidT = wimg.currentTime;
+    try {
+      var src = wimg;
+      if (!isGL2) { // WebGL1 only mipmaps power-of-two textures
+        if (!vcan) { vcan = d.createElement('canvas'); vcan.width = vcan.height = 1024; }
+        vcan.getContext('2d').drawImage(wimg, 0, 0, 1024, 1024); src = vcan; texel = [1 / 1024, 1 / 1024];
+      }
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (!hasTex) {
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        hasTex = 1;
+      }
+    } catch (e) { vidBad = true; console.warn('[veil stage] video frame', e && e.message); }
+  }
+
   // The film copy: media/tex-PHOTO-l.js (landscape) or tex-PHOTO-p.js (phone crop) sets window.VEIL_TEX to a data: URI.
   function loadTex() {
+    if (VID) { loadVid(); return; }
     if (!gl) return;
     var key = portraitMQ.matches ? 'p' : 'l';
     if (key === texKey) return;
@@ -331,7 +390,7 @@
     var zo = (port ? V.oP : V.o) || [0.5, 0.5];
     var pos = pair(port ? V.posP : V.pos, [0.5, 0.5]);
     Z = (port ? V.zoomP : V.zoom) || [1, 1.2];
-    var asp = W / Hc, ai = hasTex ? texAi : (port ? 0.5622 : 1.7778);
+    var asp = W / Hc, ai = (hasTex || vidReady) ? texAi : (VID ? 0.5625 : port ? 0.5622 : 1.7778);
     // object-fit: cover + object-position, as numbers:  image u = map.x + x * map.z,  v = map.y + y * map.w
     var map = asp > ai ? [0, pos[1] * (1 - ai / asp), 1, ai / asp] : [pos[0] * (1 - asp / ai), 0, asp / ai, 1];
     geo = { zo: zo, asp: asp, map: map, ox: 0.5, oy: 0.5, cap: 0.28, f0: [0, 0, 0, 0], f1: [2, 2, 2, 2], band: BAND };
@@ -375,6 +434,7 @@
       world.style.opacity = scene ? '1' : '0.001';   // kept painted (and decoded) under the film, so it is there the instant the fog shuts
       media.style.visibility = scene ? 'hidden' : 'visible';
       if (video) { if (scene) video.pause(); else { var pp = video.play(); if (pp && pp.catch) pp.catch(function () {}); } }
+      playVid(scene);                                // a video scene plays only while it is the picture on screen
     }
     if (set('z', z)) st.setProperty('--z', String(z));
     // the film grain lies over the hero and the closing fog, and is gone before the jeans come into view: nothing sits on top of them, ever
@@ -424,6 +484,7 @@
     if (done) return;
 
     // GL side
+    if (VID && scene) vidFrame();
     var t = (now - T0) / 1000, p = 1;
     if (!scene) { p = parseFloat(getComputedStyle(hero).getPropertyValue('--p')); if (isNaN(p)) p = 1; }
     // fog from above: the opening around the subject closes in. Fog from below: the opening stays as it is and a bank rises over it.

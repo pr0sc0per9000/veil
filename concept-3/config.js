@@ -17,7 +17,7 @@ window.VEIL_CONFIG = {
   productPage: '../product/index.html',
   privacyUrl: 'privacy.html',
   supportEmail: 'veil.clothing.support@gmail.com',   // from Myles' draft
-  social: { instagram: 'https://www.instagram.com/veil.denim/' },
+  social: { instagram: 'https://www.instagram.com/veil.denim/', tiktok: 'https://www.tiktok.com/@veil.denim' },   // both show in the footer
 
   // THE NAME OF THE JEANS, in this one place. It is not final: change it here and every page follows.
   productName: 'VEIL Bootcut Jeans',
@@ -50,6 +50,19 @@ window.VEIL_CONFIG = {
     // Joe, 30 Nov: "1 last 1 but it has dark forest sharper vibes". A dark, crisp fern trail; the camera pushes up the trail.
     dark:   { page: 'index.html',   from: 'reveal-dark',   photo: 'dark',   fog: 'below',
               zoom: [1.04, 1.26], zoomP: [1, 1.18], o: [0.46, 0.47], oP: [0.50, 0.46], pos: '50% 50%', posP: '50% 50%',
-              bloom: [0, 0], bloomP: [0, 0], lead: 1.0, shade: 0.30, defocus: 3, hdrShade: 0.22 }
+              bloom: [0, 0], bloomP: [0, 0], lead: 1.0, shade: 0.30, defocus: 3, hdrShade: 0.22 },
+
+    /* THE TWO VIDEO VERSIONS (Joe, 30 Nov: "one of their videos in the background on the reveal"). Same page, but the scene is footage
+       from one of VEIL's own videos, playing: it starts as the old black-and-white film and turns to colour like the photos do.
+         video   THE VIDEO SWITCH: which clip (media/vid-NAME.js + vid-NAME.jpg, made by _tools/build_video.py). Use it instead of `photo`.
+       The clips are the band of the frame ABOVE Myles (the forest; the fog and pines), not the whole tall video: he stands exactly where
+       the jeans float, and with him behind them it looked like a joke. _tools/build_video.py says how they are cut.
+       A phone shows a tall slice of the wide clip; posP's first number picks which part (0% = the left edge, 100% = the right). */
+    trail:  { page: 'index.html',  from: 'reveal-trail',  video: 'trail',  fog: 'below',     // the autumn forest from their trail video (14 Nov)
+              zoom: [1, 1.1], zoomP: [1, 1.08], o: [0.5, 0.5], oP: [0.5, 0.5], pos: '50% 50%', posP: '40% 50%',
+              bloom: [0, 0], bloomP: [0, 0], lead: 1.0, shade: 0.32, defocus: 3, hdrShade: 0.24 },
+    night:  { page: 'index.html',  from: 'reveal-night',  video: 'night',  fog: 'below',     // dark pines in the fog, from their fog-walk video (11 Nov)
+              zoom: [1, 1.1], zoomP: [1, 1.08], o: [0.5, 0.5], oP: [0.5, 0.5], pos: '50% 50%', posP: '47% 50%',
+              bloom: [0, 0], bloomP: [0, 0], lead: 1.2, shade: 0.26, defocus: 3, hdrShade: 0.16 }
   }
 };
