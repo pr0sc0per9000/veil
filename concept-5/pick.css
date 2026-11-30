@@ -188,10 +188,12 @@ html.no-veil .veil { display: none; }
 .hero-top { position: relative; padding-top: calc(var(--hdr) - 6px); width: 100%; display: flex; justify-content: center; }
 .hero-logo img { width: min(64vw, 420px); height: auto; }
 .hero-bottom { position: relative; width: 100%; max-width: 476px; padding: 0 var(--pad) calc(74px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; }
-/* the logo comes up with the fog, as approved. The countdown, the form and every button are there at full strength the moment the
-   veil opens: they never fade (Joe: never fade the countdown or the buttons). They sit above the fog, never in it. */
-.js .hero-logo { opacity: 0; transition: opacity 2.4s var(--calm); }
+/* the first load, exactly as concepts 1 to 4 (known good; Joe, 30 Nov): the logo comes up with the fog, then the countdown, then the
+   form (or "Out now" after the drop), each a slow 2.4 s fade. fog.js adds .shown 1.2 s after the veil opens. They sit above the fog, never in it. */
+.js .hero-logo, .js .hero-bottom .cd, .js .hero-bottom [data-waitlist], .js .hero-post { opacity: 0; transition: opacity 2.4s var(--calm); }
 .js .hero.shown .hero-logo { opacity: 1; }
+.js .hero.shown .hero-bottom .cd { opacity: 1; transition-delay: 1.2s; }
+.js .hero.shown .hero-bottom [data-waitlist], .js .hero.shown .hero-post { opacity: 1; transition-delay: 2s; }
 .hero-pre { width: 100%; display: flex; flex-direction: column; align-items: center; }
 /* AFTER THE DROP the countdown and the drop email give way, in the same place, to a plain way to shop. No fade: it is simply there. */
 .hero-post { display: none; width: 100%; max-width: 440px; flex-direction: column; align-items: center; }
@@ -431,5 +433,5 @@ html.lite .jeans-back { -webkit-backdrop-filter: none; backdrop-filter: none; -w
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
   .veil, .grain, .fog-stage, .haze, .turn-stage { display: none !important; }
   .lift { --p: 1 !important; }
-  .hero-logo { opacity: 1 !important; }
+  .hero-logo, .hero-bottom .cd, .hero-bottom [data-waitlist], .hero-post { opacity: 1 !important; }
 }
