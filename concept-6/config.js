@@ -43,6 +43,9 @@ window.VEIL_CONFIG = {
      Then the canvas is hidden and its WebGL context given back.  index.html?intro=0 = no intro,  ?intro=1 = play it anyway. */
   intro: { hold: 250, lift: 2400 },
 
+  // THE VEIL's beat (the sword-light opener, the same as concepts 1 to 5), in ms. The fog above waits for the veil to open.
+  BEAT_MS: 830,
+
   // The bag is kept in this browser (localStorage) under this key, so it survives a reload.
   bagKey: 'veil_pick_simple_bag'
 };

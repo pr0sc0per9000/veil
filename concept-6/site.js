@@ -237,5 +237,7 @@
 
   d.title = ({ product: NAME + ' – VEIL', about: 'About – VEIL', privacy: 'Privacy – VEIL' })[page] || 'VEIL';
   var fog = (page === 'index') ? '<canvas class="fog" aria-hidden="true"></canvas>' : '';
-  d.body.insertAdjacentHTML('afterbegin', fog + bar + header + '<main id="main">' + main + '</main>' + footer + drawers);
+  // the sword-light veil (approved, the same one as concepts 1 to 5): the logo, a light along the sword, the veil opens. Home page only.
+  var veil = (page === 'index') ? '<div class="veil cut" aria-hidden="true"><div class="cut-half cut-top"><img class="cut-logo" src="media/logo.png" alt=""></div><div class="cut-half cut-bot"><img class="cut-logo" src="media/logo.png" alt=""></div><i class="cut-blade"></i></div>' : '';
+  d.body.insertAdjacentHTML('afterbegin', veil + fog + bar + header + '<main id="main">' + main + '</main>' + footer + drawers);
 })();

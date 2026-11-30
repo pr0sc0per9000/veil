@@ -17,6 +17,8 @@
   VEIL.fogDone = false;
   var LITE = h.classList.contains('lite');
   var HOLD = I.hold != null ? I.hold : 250, LIFT = I.lift || 2400, WAIT = 500;   // WAIT: the longest it waits for the forest photo
+  // the sword-light veil goes first (boot.js): the fog stands still under it and starts to part only once it has opened
+  function openAt() { return window.VEIL_OPEN_MS || 0; }
   var hero = d.querySelector('.hero'), anchor = d.querySelector('.hero-in'), heroImg = d.querySelector('.hero-media img');
 
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -123,7 +125,7 @@
   }
 
   /* ------------------------------------------------------------------ the clock: hold, then part outward and thin to nothing */
-  var T0 = performance.now(), liftAt = 0, raf = 0, lastDraw = 0, IDLE_MS = 33;   // 30 pictures a second is plenty for fog
+  var T0 = performance.now(), liftAt = 0, raf = 0, waitT = 0, lastDraw = 0, IDLE_MS = 33;   // 30 pictures a second is plenty for fog
   // for looking at one moment of it: index.html?intro=1&fogat=0.25 holds the fog that far through its clock (0..1), and it stays
   var AT = parseFloat((location.search.match(/[?&]fogat=([0-9.]+)/) || [])[1]);
   var HELD = AT >= 0 && AT < 1;
@@ -150,6 +152,9 @@
   function frame(now) {
     raf = 0;
     if (!gl || VEIL.fogDone) return;
+    // under the closed veil nothing can be seen: no pictures until just before it opens
+    var wake = openAt() - 60 - now;
+    if (wake > 0) { if (!waitT) waitT = setTimeout(function () { waitT = 0; kick(); }, wake); return; }
     if (now - lastDraw >= IDLE_MS - 3) {
       lastDraw = now;
       var p = lifted(now);
@@ -165,6 +170,8 @@
     if (VEIL.fogDone) return;
     VEIL.fogDone = true;
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (waitT) { clearTimeout(waitT); waitT = 0; }
+    d.removeEventListener('veil-skip', onSkip);
     if (gl) { var ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); gl = null; }
     canvas.style.display = 'none';
     h.classList.add('fog-done');
@@ -174,6 +181,13 @@
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
   }
   function onResize() { if (!VEIL.fogDone) { measure(); kick(); } }
+  // a tap skipped the veil (boot.js): the fog parts now
+  function onSkip() {
+    if (VEIL.fogDone) return;
+    if (waitT) { clearTimeout(waitT); waitT = 0; }
+    if (liftAt) liftAt = Math.min(liftAt, performance.now() + HOLD);
+    kick();
+  }
 
   /* ------------------------------------------------------------------ boot */
   if (!initGL()) {
@@ -189,15 +203,16 @@
   h.classList.add('fog-on');
   // the fog starts to part once the forest photo is ready to show (or after 0.5 s at the most), so it parts onto the picture, not onto black
   var started = false;
-  function start() { if (started) return; started = true; liftAt = performance.now() + HOLD; VEIL.introTimes.liftAt = Math.round(liftAt); kick(); }
+  function start() { if (started) return; started = true; liftAt = Math.max(performance.now(), openAt()) + HOLD; VEIL.introTimes.liftAt = Math.round(liftAt); kick(); }
   setTimeout(start, WAIT);
   if (heroImg) {
     if (heroImg.complete && heroImg.naturalWidth) start();
     else if (heroImg.decode) heroImg.decode().then(start, start);
     else heroImg.addEventListener('load', start);
   } else start();
-  if (!HELD) setTimeout(function () { if (!VEIL.fogDone) over(); }, WAIT + HOLD + LIFT + 1500);   // the safety net: it can never stay
+  if (!HELD) setTimeout(function () { if (!VEIL.fogDone) over(); }, openAt() + WAIT + HOLD + LIFT + 1500);   // the safety net: it can never stay
   window.addEventListener('resize', onResize);
+  d.addEventListener('veil-skip', onSkip);
   d.addEventListener('visibilitychange', kick);
   kick();
 })();

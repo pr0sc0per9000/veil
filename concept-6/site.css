@@ -22,6 +22,9 @@
   --wrap: 1180px;
   --ease: cubic-bezier(.25, .1, .25, 1);
   --slide: cubic-bezier(.32, .72, 0, 1);
+  --beat: 830ms;                 /* the veil (boot.js sets it from config.js BEAT_MS) */
+  --open: 640ms;
+  --open-ease: cubic-bezier(.82, 0, .18, 1);
   color-scheme: dark;
 }
 @media (min-width: 750px) { :root { --pad: 32px; } }
@@ -113,6 +116,42 @@ html:not(.is-live) .live-only { display: none !important; }
 .fog { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 1; pointer-events: none; display: block; }
 html:not(.intro) .fog { display: none; }
 html.intro:not(.fog-on) .hero-media { visibility: hidden; }
+
+/* ================================================================ THE SWORD CUT (the approved veil, the same as concepts 1 to 5; home page only)
+   The logo holds, a line of light draws along the sword over one beat, a held breath, then the veil opens. The fog waits under it.
+   Like the other concepts the logo here keeps its soft glow on computers; phones and tablets (html.lite) get it with no filter. */
+.cut { pointer-events: none; }
+.cut-half { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--bg); overflow: hidden; will-change: transform; }
+.cut-top { top: 0; }
+.cut-bot { bottom: 0; }
+.cut-half::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(223, 231, 245, .4), transparent); }
+.cut-top::after { bottom: 0; }
+.cut-bot::after { top: 0; }
+.cut-logo { position: absolute; left: 50%; width: min(60vw, 420px); max-width: none; opacity: .92; filter: blur(.3px) drop-shadow(0 0 18px rgba(255, 255, 255, .12)); }
+.cut-top .cut-logo { bottom: 0; transform: translate(-50%, 51.5%); }  /* the sword sits 48.5% down the logo */
+.cut-bot .cut-logo { top: 0; transform: translate(-50%, -48.5%); }
+.cut-blade {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; z-index: 2;
+  background: linear-gradient(90deg, transparent 0, #dfe7f5 25%, #fff 50%, #dfe7f5 75%, transparent);
+  box-shadow: 0 0 16px 1px rgba(223, 231, 245, .55); transform: scaleX(0); transform-origin: 0 50%;
+}
+@keyframes blade-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes blade-fade { to { opacity: 0; } }
+@keyframes open-up { to { transform: translate3d(0, -101%, 0); } }
+@keyframes open-down { to { transform: translate3d(0, 101%, 0); } }
+@keyframes logo-in { from { opacity: 0; filter: blur(6px); } }
+@keyframes logo-in-lite { from { opacity: 0; } }
+@keyframes veil-hide { to { visibility: hidden; } }
+.veil { position: fixed; inset: 0; z-index: 100; --blade-at: 0ms; --open-at: calc(var(--beat) * 1.4); animation: veil-hide 0s calc(var(--open-at) + var(--open)) forwards; }
+html.intro .veil { --blade-at: var(--beat); --open-at: calc(var(--beat) * 2.5); }   /* first visit: the logo emerges, then the light */
+html.intro .veil .cut-logo { animation: logo-in var(--beat) ease-out both; }
+.veil .cut-blade { animation: blade-draw var(--beat) cubic-bezier(.45, 0, .25, 1) var(--blade-at) both, blade-fade .5s ease var(--open-at) forwards; }
+.veil .cut-top { animation: open-up var(--open) var(--open-ease) var(--open-at) forwards; }
+.veil .cut-bot { animation: open-down var(--open) var(--open-ease) var(--open-at) forwards; }
+html.no-veil .veil { display: none; }
+html.lite .cut-logo { filter: none; }
+html.lite .veil .cut-logo { animation-name: logo-in-lite; }
+
 /* everything below the banner is page content above the fog (the fog is only ever behind it) */
 main > section:not(.hero) { position: relative; z-index: 2; }
 
@@ -379,5 +418,5 @@ html.arrive body { animation: arrive .26s ease-out both; }
 /* ---------------------------------------------------------------- motion off: no intro (boot.js), no slides, no fades */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
-  .fog { display: none !important; }
+  .fog, .veil { display: none !important; }
 }

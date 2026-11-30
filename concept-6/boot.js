@@ -39,4 +39,20 @@
   try { var lq = q.get('lite'); if (lq === '1' || (lq !== '0' && matchMedia('(hover: none) and (pointer: coarse)').matches)) h.classList.add('lite'); } catch (e) {}
   if (reduced) h.classList.add('reduced');
   h.classList.add('js');
+
+  /* THE VEIL (the sword-light opener of concepts 1 to 5), home page only, every time it opens: the long version with the intro above,
+     the short one after. ?veil=0 none, ?beat=600 a faster beat. Reduced motion: none. A tap during the long version skips it. */
+  var beat = C.BEAT_MS || 830;
+  if (q.has('beat')) beat = parseInt(q.get('beat'), 10);
+  if (!(beat >= 200 && beat <= 2000)) beat = 830;
+  h.style.setProperty('--beat', beat + 'ms');
+  window.VEIL_BEAT = beat;
+  if (page !== 'index' || reduced || q.get('veil') === '0') h.classList.add('no-veil');
+  // when the veil starts to open, in ms after the page started loading (0 = no veil). intro.js holds the fog until then.
+  window.VEIL_OPEN_MS = h.classList.contains('no-veil') ? 0 : beat * (h.classList.contains('intro') ? 2.5 : 1.4);
+  if (h.classList.contains('intro') && !h.classList.contains('no-veil')) {
+    var skip = function () { h.classList.add('no-veil'); window.VEIL_OPEN_MS = 0; document.dispatchEvent(new Event('veil-skip')); };
+    document.addEventListener('pointerdown', skip, { once: true });
+    setTimeout(function () { document.removeEventListener('pointerdown', skip); }, beat * 3);
+  }
 })(document.documentElement, window.VEIL_CONFIG || {});
